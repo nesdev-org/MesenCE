@@ -2211,6 +2211,9 @@
     <ClInclude Include="NES\Mappers\Homebrew\UnRom512.h">
       <Filter>NES\Mappers\Homebrew</Filter>
     </ClInclude>
+    <ClInclude Include="NES\Mappers\Homebrew\FourMRom.h">
+      <Filter>NES\Mappers\Homebrew</Filter>
+    </ClInclude>
     <ClInclude Include="NES\Mappers\Txc\Bmc11160.h">
       <Filter>NES\Mappers\Txc</Filter>
     </ClInclude>
