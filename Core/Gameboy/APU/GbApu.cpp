@@ -122,7 +122,7 @@ void GbApu::Run()
 
 void GbApu::UpdateOutput(GameboyConfig& cfg)
 {
-	int16_t baseLeftOutput =
+	double baseLeftOutput =
 		(_square1->GetOutput() * (int32_t)(cfg.Square1Vol & _state.EnableLeftSq1) / 100) +
 		(_square2->GetOutput() * (int32_t)(cfg.Square2Vol & _state.EnableLeftSq2) / 100) +
 		(_wave->GetOutput() * (int32_t)(cfg.WaveVol & _state.EnableLeftWave) / 100) +
@@ -135,7 +135,7 @@ void GbApu::UpdateOutput(GameboyConfig& cfg)
 		_prevLeftOutput = leftOutput;
 	}
 
-	int16_t baseRightOutput =
+	double baseRightOutput =
 		(_square1->GetOutput() * (int32_t)(cfg.Square1Vol & _state.EnableRightSq1) / 100) +
 		(_square2->GetOutput() * (int32_t)(cfg.Square2Vol & _state.EnableRightSq2) / 100) +
 		(_wave->GetOutput() * (int32_t)(cfg.WaveVol & _state.EnableRightWave) / 100) +

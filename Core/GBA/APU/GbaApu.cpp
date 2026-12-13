@@ -138,7 +138,7 @@ void GbaApu::InternalRun()
 
 			double gbVolume = _state.GbVolume ? _state.GbVolume : 0.5;
 
-			int16_t baseGbLeftOutput =
+			double baseGbLeftOutput =
 				(_square1->GetOutput() * (int32_t)(cfg.Square1Vol & _state.EnableLeftSq1) / 100) +
 				(_square2->GetOutput() * (int32_t)(cfg.Square2Vol & _state.EnableLeftSq2) / 100) +
 				(_wave->GetOutput() * (int32_t)(cfg.WaveVol & _state.EnableLeftWave) / 100) +
@@ -154,7 +154,7 @@ void GbaApu::InternalRun()
 
 			_leftSample = ((std::clamp(leftSample, 0, 0x3FF) & bitRateMask) - _state.Bias) * 32;
 
-			int16_t baseGbRightOutput =
+			double baseGbRightOutput =
 				(_square1->GetOutput() * (int32_t)(cfg.Square1Vol & _state.EnableRightSq1) / 100) +
 				(_square2->GetOutput() * (int32_t)(cfg.Square2Vol & _state.EnableRightSq2) / 100) +
 				(_wave->GetOutput() * (int32_t)(cfg.WaveVol & _state.EnableRightWave) / 100) +
