@@ -1353,13 +1353,11 @@ void BaseMapper::SerializeRomDiff(Serializer& s, vector<uint8_t>& orgPrgRom, vec
 	}
 
 	if(s.IsSaving()) {
-		vector<uint8_t> prgRom = vector<uint8_t>(_prgRom, _prgRom + _prgSize);
-		vector<uint8_t> ipsData = IpsPatcher::CreatePatch(orgPrgRom, prgRom);
+		vector<uint8_t> ipsData = IpsPatcher::CreatePatch(orgPrgRom.data(), _prgRom, _prgSize);
 		SVVector(ipsData);
 
 		if(_chrRomSize > 0 && orgChrRom) {
-			vector<uint8_t> chrRom = vector<uint8_t>(_chrRom, _chrRom + _chrRomSize);
-			vector<uint8_t> chrIpsData = IpsPatcher::CreatePatch(*orgChrRom, chrRom);
+			vector<uint8_t> chrIpsData = IpsPatcher::CreatePatch(orgChrRom->data(), _chrRom, _chrRomSize);
 			SVVector(chrIpsData);
 		}
 	} else {

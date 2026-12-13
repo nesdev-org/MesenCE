@@ -125,21 +125,29 @@ bool IpsPatcher::PatchBuffer(std::istream& ipsFile, vector<uint8_t>& input, vect
 	return true;
 }
 
-vector<uint8_t> IpsPatcher::CreatePatch(vector<uint8_t> originalData, vector<uint8_t> newData)
+vector<uint8_t> IpsPatcher::CreatePatch(vector<uint8_t>& originalData, vector<uint8_t>& newData)
+{
+	if(originalData.size() != newData.size()) {
+		return {};
+	}
+
+	return CreatePatch(originalData.data(), newData.data(), originalData.size());
+}
+
+vector<uint8_t> IpsPatcher::CreatePatch(uint8_t* originalData, uint8_t* newData, size_t len)
 {
 	vector<uint8_t> patchFile;
-	if(originalData.size() != newData.size()) {
-		return patchFile;
-	}
 
 	uint8_t header[5] = { 'P', 'A', 'T', 'C', 'H' };
 	patchFile.insert(patchFile.end(), header, header + sizeof(header));
 
-	size_t i = 0, len = originalData.size();
+	//IPS doesn't support patching beyond the first 16mb of a file
+	len = std::min<size_t>(len, 256 * 256 * 256);
+
+	size_t i = 0;
 	while(i < len) {
-		while(i < len && originalData[i] == newData[i]) {
-			i++;
-		}
+		i = std::mismatch(originalData + i, originalData + len, newData + i).first - originalData;
+
 		if(i < len) {
 			IpsRecord patchRecord;
 			uint8_t rleByte = newData[i];
@@ -177,13 +185,13 @@ vector<uint8_t> IpsPatcher::CreatePatch(vector<uint8_t> originalData, vector<uin
 				patchRecord.RepeatCount = rleCount;
 				patchRecord.Value = rleByte;
 			} else {
-				patchRecord.Replacement = vector<uint8_t>(newData.data() + patchRecord.Address, newData.data() + patchRecord.Address + patchRecord.Length);
+				patchRecord.Replacement = vector<uint8_t>(newData + patchRecord.Address, newData + patchRecord.Address + patchRecord.Length);
 			}
 			patchRecord.WriteRecord(patchFile);
 		}
 	}
 
-	uint8_t endOfFile[3] = { 'E', 'O', 'F' };
+	constexpr uint8_t endOfFile[3] = { 'E', 'O', 'F' };
 	patchFile.insert(patchFile.end(), endOfFile, endOfFile + sizeof(endOfFile));
 
 	return patchFile;
