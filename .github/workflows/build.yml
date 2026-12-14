@@ -12,7 +12,6 @@ jobs:
     strategy:
       matrix:
         platform: [
-          {netversion: 10.x, targetframework: net10.0, aot: false, singleFile: true, aotString: ""},
           {netversion: 10.x, targetframework: net10.0, aot: true, singleFile: false, aotString: " - AoT"}
         ]
       fail-fast: false
@@ -66,7 +65,7 @@ jobs:
     if: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}
     strategy:
       matrix:
-        compiler: [gcc, clang, clang_aot]
+        compiler: [gcc, clang_aot]
         platform: [
           {os: ubuntu-22.04, path: x64, libraUrl: librashader-x64-ubuntu.zip},
           {os: ubuntu-22.04-arm, path: arm64, libraUrl: librashader-arm-ubuntu.zip}
@@ -74,8 +73,6 @@ jobs:
         include:
           - compiler: gcc
             make_flags: "USE_GCC=true"
-          - compiler: clang
-            make_flags: ""
           - compiler: clang_aot
             make_flags: "USE_AOT=true"
       fail-fast: false
@@ -95,7 +92,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qy
-          sudo apt-get install -qy libsdl2-dev ccache # The compilers are already installed on GitHub's runners.
+          sudo apt-get install -qy ccache # The compilers are already installed on GitHub's runners.
 
       - name: Setup CCache
         uses: ./.github/actions/setup-ccache-action
@@ -116,7 +113,7 @@ jobs:
 
       - name: Upload Mesen
         uses: actions/upload-artifact@v7
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && matrix.compiler != 'gcc'
         with:
           name: Mesen (Linux - ${{ matrix.platform.os }} - ${{ matrix.compiler }})
           path: bin/linux-${{ matrix.platform.path }}/Release/linux-${{ matrix.platform.path }}/publish/Mesen
@@ -146,7 +143,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qy
-          sudo apt-get install -qy libsdl2-dev libfuse2 ccache # The compilers are already installed on GitHub's runners.
+          sudo apt-get install -qy libfuse2 ccache # The compilers are already installed on GitHub's runners.
 
       - name: Setup CCache
         uses: ./.github/actions/setup-ccache-action
@@ -177,14 +174,12 @@ jobs:
     if: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}
     strategy:
       matrix:
-        compiler: [clang, clang_aot]
+        compiler: [clang_aot]
         platform: [
           {os: macos-15-intel, arch: x64},
           {os: macos-15, arch: arm64}
         ]
         include:
-          - compiler: clang
-            make_flags: ""
           - compiler: clang_aot
             make_flags: "USE_AOT=true"
       fail-fast: false
