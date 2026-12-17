@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Mesen.Config;
+using Mesen.Config.Shortcuts;
 using Mesen.Controls;
 using Mesen.Debugger.Utilities;
 using Mesen.Interop;
@@ -125,7 +126,14 @@ namespace Mesen.ViewModels
 						GetScaleMenuItem(wnd, 7),
 						GetScaleMenuItem(wnd, 8),
 						GetScaleMenuItem(wnd, 9),
-						GetScaleMenuItem(wnd, 10)
+						GetScaleMenuItem(wnd, 10),
+						new ContextMenuSeparator(),
+						new ContextMenuAction() {
+							ActionType = ActionType.Fullscreen,
+							Shortcut = () => new DbgShortKeys(Key.F11),
+							OnClick = () => wnd.ToggleFullscreen(),
+							IsSelected = () => wnd.WindowState == WindowState.FullScreen
+						}
 					}
 				}
 			};
