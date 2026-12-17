@@ -45,8 +45,7 @@ void BsxMemoryPack::Serialize(Serializer& s)
 
 	if(s.IsSaving()) {
 		//Save content of memory pack as an IPS patch
-		vector<uint8_t> newData(_data, _data + _dataSize);
-		vector<uint8_t> ipsData = IpsPatcher::CreatePatch(_orgData, newData);
+		vector<uint8_t> ipsData = IpsPatcher::CreatePatch(_orgData.data(), _data, _dataSize);
 		SVVector(ipsData);
 	} else {
 		//Apply IPS patch to original data and overwrite the current data
