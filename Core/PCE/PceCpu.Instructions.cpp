@@ -55,7 +55,7 @@ void PceCpu::ADD(uint8_t value)
 		source = A();
 	}
 
-	uint16_t result;
+	uint16_t result = (uint16_t)source + (uint16_t)value + (_state.PS & PceCpuFlags::Carry);
 	if(CheckFlag(PceCpuFlags::Decimal)) {
 		if(_memoryFlag) {
 			Idle();
@@ -63,17 +63,14 @@ void PceCpu::ADD(uint8_t value)
 			DummyRead();
 		}
 
-		result = (uint16_t)(source & 0x0F) + (uint16_t)(value & 0x0F) + (_state.PS & PceCpuFlags::Carry);
-		if(result > 0x09) {
+		uint8_t decimalResult = (uint16_t)(source & 0x0F) + (uint16_t)(value & 0x0F) + (_state.PS & PceCpuFlags::Carry);
+		if(decimalResult > 0x09) {
 			result += 0x06;
 		}
-		result = (uint16_t)(source & 0xF0) + (uint16_t)(value & 0xF0) + (result > 0x0F ? 0x10 : 0) + (result & 0x0F);
 		if(result > 0x9F) {
 			result += 0x60;
 		}
 	} else {
-		result = (uint16_t)source + (uint16_t)value + (CheckFlag(PceCpuFlags::Carry) ? PceCpuFlags::Carry : 0x00);
-
 		if(~(source ^ value) & (source ^ result) & 0x80) {
 			SetFlags(PceCpuFlags::Overflow);
 		} else {
@@ -97,7 +94,8 @@ void PceCpu::ADD(uint8_t value)
 
 void PceCpu::SUB(uint8_t value)
 {
-	int32_t result;
+	int32_t result = (uint16_t)A() + (uint16_t)value + (_state.PS & PceCpuFlags::Carry);
+
 	if(CheckFlag(PceCpuFlags::Decimal)) {
 		if(_memoryFlag) {
 			Idle();
@@ -105,30 +103,32 @@ void PceCpu::SUB(uint8_t value)
 			DummyRead();
 		}
 
-		result = (A() & 0x0F) + (value & 0x0F) + (_state.PS & PceCpuFlags::Carry);
-		if(result <= 0x0F) {
-			result -= 0x06;
-		}
-		result = (A() & 0xF0) + (value & 0xF0) + (result > 0x0F ? 0x10 : 0) + (result & 0x0F);
-		if(result <= 0xFF) {
+		uint8_t decimalResult = (A() & 0x0F) + (value & 0x0F) + (_state.PS & PceCpuFlags::Carry);
+
+		ClearFlags(PceCpuFlags::Carry | PceCpuFlags::Negative | PceCpuFlags::Zero);
+		if(result > 0xFF) {
+			SetFlags(PceCpuFlags::Carry);
+		} else {
 			result -= 0x60;
 		}
-	} else {
-		result = (uint16_t)A() + (uint16_t)value + (_state.PS & PceCpuFlags::Carry);
 
+		if(decimalResult <= 0x0F) {
+			result -= 0x06;
+		}
+	} else {
 		if(~(A() ^ value) & (A() ^ result) & 0x80) {
 			SetFlags(PceCpuFlags::Overflow);
 		} else {
 			ClearFlags(PceCpuFlags::Overflow);
 		}
+
+		ClearFlags(PceCpuFlags::Carry | PceCpuFlags::Negative | PceCpuFlags::Zero);
+		if(result > 0xFF) {
+			SetFlags(PceCpuFlags::Carry);
+		}
 	}
 
-	ClearFlags(PceCpuFlags::Carry | PceCpuFlags::Negative | PceCpuFlags::Zero);
 	SetZeroNegativeFlags((uint8_t)result);
-
-	if(result > 0xFF) {
-		SetFlags(PceCpuFlags::Carry);
-	}
 
 	SetA((uint8_t)result);
 }
