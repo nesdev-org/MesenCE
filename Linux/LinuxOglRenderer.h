@@ -57,6 +57,8 @@ private:
 	uint32_t _frameNumber = 0;
 
 	bool _vsyncEnabled = false;
+	bool _needReset = false;
+	bool _swapFailed = false;
 
 	libra_instance_t _libra = {};
 	libra_gl_filter_chain_t _filterChain = nullptr;
