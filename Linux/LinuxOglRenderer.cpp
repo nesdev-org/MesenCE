@@ -7,6 +7,7 @@
 #include "Core/Shared/MessageManager.h"
 #include "Core/Shared/RenderedFrame.h"
 #include "Utilities/Video/LibrashaderUtilities.h"
+#include "Utilities/HexUtilities.h"
 
 #define GLAD_EGL_IMPLEMENTATION
 #define GLAD_GL_IMPLEMENTATION
@@ -278,6 +279,11 @@ GLuint LinuxOglRenderer::CreateTexture(uint32_t width, uint32_t height, bool use
 
 void LinuxOglRenderer::Cleanup()
 {
+	if(_eglContext != EGL_NO_CONTEXT) {
+		eglBindAPI(EGL_OPENGL_API);
+		eglMakeCurrent(_eglDisplay, _eglSurface, _eglSurface, _eglContext);
+	}
+
 	if(_filterChain) {
 		_libra.gl_filter_chain_free(&_filterChain);
 		_filterChain = nullptr;
@@ -309,6 +315,8 @@ void LinuxOglRenderer::Cleanup()
 		_quadVbo = 0;
 	}
 
+	_baseShader.Cleanup();
+
 	if(_eglDisplay != EGL_NO_DISPLAY) {
 		eglMakeCurrent(_eglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
 		if(_eglContext != EGL_NO_CONTEXT) {
@@ -319,23 +327,38 @@ void LinuxOglRenderer::Cleanup()
 			eglDestroySurface(_eglDisplay, _eglSurface);
 			_eglSurface = EGL_NO_SURFACE;
 		}
-		eglTerminate(_eglDisplay);
 		_eglDisplay = EGL_NO_DISPLAY;
 	}
 }
 
 void LinuxOglRenderer::OnRendererThreadStarted()
 {
-	eglMakeCurrent(_eglDisplay, _eglSurface, _eglSurface, _eglContext);
+	if(_eglContext == EGL_NO_CONTEXT) {
+		return;
+	}
+
+	eglBindAPI(EGL_OPENGL_API);
+	if(!eglMakeCurrent(_eglDisplay, _eglSurface, _eglSurface, _eglContext)) {
+		MessageManager::Log("[EGL] Failed to bind context on render thread (error: $" + HexUtilities::ToHex((uint32_t)eglGetError()) + "), reinitializing.");
+		_needReset = true;
+	}
 }
 
 void LinuxOglRenderer::OnRendererThreadStopped()
 {
-	eglMakeCurrent(_eglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+	if(_eglDisplay == EGL_NO_DISPLAY) {
+		return;
+	}
+
+	eglBindAPI(EGL_OPENGL_API);
+	if(!eglMakeCurrent(_eglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT)) {
+		MessageManager::Log("[EGL] Failed to release context on render thread (error: $" + HexUtilities::ToHex((uint32_t)eglGetError()) + ")");
+	}
 }
 
 void LinuxOglRenderer::Reset()
 {
+	_needReset = false;
 	Cleanup();
 	if(Init()) {
 		_emu->GetVideoRenderer()->RegisterRenderingDevice(this);
@@ -365,7 +388,8 @@ void LinuxOglRenderer::SetScreenSize(uint32_t width, uint32_t height)
 	if(_screenHeight != size.Height || _screenWidth != size.Width ||
 		_frameHeight != height || _frameWidth != width ||
 		_useBilinearInterpolation != cfg.UseBilinearInterpolation ||
-		_vsyncEnabled != cfg.VerticalSync || needsShaderReload) {
+		_vsyncEnabled != cfg.VerticalSync || needsShaderReload || _needReset) {
+		bool vsyncChanged = _vsyncEnabled != cfg.VerticalSync;
 		_vsyncEnabled = cfg.VerticalSync;
 		_useBilinearInterpolation = cfg.UseBilinearInterpolation;
 
@@ -376,9 +400,13 @@ void LinuxOglRenderer::SetScreenSize(uint32_t width, uint32_t height)
 		_screenWidth = size.Width;
 
 		auto frameLock = _frameLock.AcquireSafe();
-		if(!_mainTexture || !_outTexture || needsShaderReload) {
+		if(!_mainTexture || !_outTexture || needsShaderReload || _needReset) {
 			Reset();
 		} else {
+			if(vsyncChanged) {
+				eglSwapInterval(_eglDisplay, _vsyncEnabled ? 1 : 0);
+			}
+
 			//Don't need to reset everything, only resize the textures
 			//Reset() can be slow if a shader is active
 			glDeleteTextures(1, &_mainTexture);
@@ -522,5 +550,11 @@ void LinuxOglRenderer::Render(RenderSurfaceInfo& emuHud, RenderSurfaceInfo& scri
 	DrawTexture(_emuHud.TextureID);
 	glDisable(GL_BLEND);
 
-	eglSwapBuffers(_eglDisplay, _eglSurface);
+	if(eglSwapBuffers(_eglDisplay, _eglSurface)) {
+		_swapFailed = false;
+	} else if(!_swapFailed) {
+		_swapFailed = true;
+		MessageManager::Log("[EGL] eglSwapBuffers failed (error: $" + HexUtilities::ToHex((uint32_t)eglGetError()) + "), reinitializing.");
+		_needReset = true;
+	}
 }

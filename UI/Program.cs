@@ -36,9 +36,33 @@ namespace Mesen
 			}
 		}
 
+		[DllImport("libc.so.6", EntryPoint = "setenv")]
+		private static extern int LinuxSetEnv(string name, string value, int overwrite);
+
+		private static void DisableGlvndPatching()
+		{
+			//On Linux, because the Avalonia UI uses GLX while the core uses EGL to use OpenGL, this causes issues when 
+			//the "entrypoint patching" feature of libglvnd is enabled. This seems to be triggered when using nvidia's driver
+			//and might not be an issue in any other scenario (has not been tested).
+			//Essentially, if either Avalonia (to redraw a window) or the core (e.g via reloading a rom which stops/restarts the renderer thread, etc.) attempt
+			//to make their GL context current on a thread while the other already has its GL context active on another thread, it can fail.
+			//Forcing __GLVND_DISALLOW_PATCHING to 1 ensures that this feature is disabled, which prevents the issues.
+			try {
+				//Environment.SetEnvironmentVariable can't be used for this (libglvnd will not see that change), so "setenv" needs to be called directly.
+				LinuxSetEnv("__GLVND_DISALLOW_PATCHING", "1", 1);
+			} catch(Exception ex) {
+				Debug.WriteLine("Could not set __GLVND_DISALLOW_PATCHING: " + ex.Message);
+			}
+		}
+
 		[STAThread]
 		public static int Main(string[] args)
 		{
+			if(OperatingSystem.IsLinux()) {
+				//Must be done before anything else to ensure the env variable is set before being read by libglvnd
+				DisableGlvndPatching();
+			}
+
 			if(!System.Diagnostics.Debugger.IsAttached) {
 				NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), DllImportResolver);
 				NativeLibrary.SetDllImportResolver(typeof(SkiaSharp.SKGraphics).Assembly, DllImportResolver);
