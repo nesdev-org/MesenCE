@@ -77,6 +77,12 @@ namespace Mesen.Views
 					return;
 				}
 
+				if(!FontManager.Current.SystemFonts.TryGetGlyphTypeface(InternalFontFamily, FontStyle.Normal, FontWeight.Normal, FontStretch.Normal, out _)) {
+					ShowWarning = false;
+					ShowError = true;
+					return;
+				}
+
 				Typeface typeface = new Typeface(new FontFamily(InternalFontFamily));
 				if(PreferMonospace && !typeface.GlyphTypeface.Metrics.IsFixedPitch) {
 					ShowWarning = true;

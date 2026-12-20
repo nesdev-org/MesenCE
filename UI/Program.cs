@@ -118,6 +118,7 @@ namespace Mesen
 						EnableInputFocusProxy = Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope",
 					})
 					.With(new AvaloniaNativePlatformOptions { RenderingMode = new AvaloniaNativeRenderingMode[] { AvaloniaNativeRenderingMode.OpenGl, AvaloniaNativeRenderingMode.Software } })
+					.With(FontHelper.GetFontManagerOptions())
 					.LogToTrace();
 	}
 }
