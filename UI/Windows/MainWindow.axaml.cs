@@ -236,10 +236,6 @@ namespace Mesen.Windows
 
 			_mouseManager = new MouseManager(this, _mainMenu, _usesSoftwareRenderer);
 
-			ConfigManager.Config.InitializeFontDefaults();
-			ConfigManager.Config.Preferences.ApplyFontOptions();
-			ConfigManager.Config.Debug.Fonts.ApplyConfig();
-
 			_timerBackgroundFlag.Interval = TimeSpan.FromMilliseconds(100);
 			_timerBackgroundFlag.Tick += TimerUpdateBackgroundFlag;
 			_timerBackgroundFlag.Start();
