@@ -115,7 +115,7 @@ extern "C"
 			_viewerHandle = viewerHandle;
 			_softwareRenderer = softwareRenderer;
 
-			_emu->SetAudioVideoInitCallback(noVideo ? nullptr : InitSoundManager, noAudio ? nullptr : InitRenderer);
+			_emu->SetAudioVideoInitCallback(noAudio ? nullptr : InitSoundManager, noVideo ? nullptr : InitRenderer);
 
 			if(!noInput) {
 #ifdef _WIN32

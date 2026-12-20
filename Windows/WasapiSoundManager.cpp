@@ -16,7 +16,7 @@ WasapiSoundManager::WasapiSoundManager(Emulator* emu)
 {
 	_emu = emu;
 
-	CoInitializeEx(NULL, COINIT_MULTITHREADED);
+	StartMtaThread();
 
 	if(Initialize(48000, true)) {
 		_emu->GetSoundMixer()->RegisterAudioDevice(this);
@@ -32,7 +32,39 @@ WasapiSoundManager::~WasapiSoundManager()
 		_emu->GetSoundMixer()->RegisterAudioDevice(nullptr);
 	}
 	Release();
-	CoUninitialize();
+	StopMtaThread();
+}
+
+void WasapiSoundManager::StartMtaThread()
+{
+	//Create an idle thread to ensure MTA is enabled while WASAPI is active
+	//This is to avoid calling CoInitializeEx on the thread that initalizes WASAPI,
+	//which can break some things by enabling MTA on a random C# thread, especially in AOT builds.
+	//Using CoIncrementMTAUsage would simplify this, but is not supported on Windows 7.
+	HANDLE readyEvent = CreateEvent(nullptr, TRUE, FALSE, nullptr);
+	HANDLE stopEvent = CreateEvent(nullptr, TRUE, FALSE, nullptr);
+
+	std::thread([readyEvent, stopEvent]() {
+		HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+		SetEvent(readyEvent);
+		WaitForSingleObject(stopEvent, INFINITE);
+		CloseHandle(stopEvent);
+		if(SUCCEEDED(hr)) {
+			CoUninitialize();
+		}
+	}).detach();
+
+	WaitForSingleObject(readyEvent, INFINITE);
+	CloseHandle(readyEvent);
+	_mtaStopEvent = stopEvent;
+}
+
+void WasapiSoundManager::StopMtaThread()
+{
+	if(_mtaStopEvent) {
+		SetEvent(_mtaStopEvent);
+		_mtaStopEvent = nullptr;
+	}
 }
 
 vector<WasapiSoundManager::SoundDeviceInfo> WasapiSoundManager::GetAvailableDeviceInfo()

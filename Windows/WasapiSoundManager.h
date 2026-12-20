@@ -17,6 +17,7 @@ class WasapiSoundManager final : public BaseSoundManager
 
 private:
 	Emulator* _emu;
+	HANDLE _mtaStopEvent = nullptr;
 	bool _needReset = false;
 
 	string _audioDeviceId;
@@ -35,6 +36,8 @@ private:
 	vector<SoundDeviceInfo> GetAvailableDeviceInfo();
 	bool Initialize(uint32_t sampleRate, bool isStereo);
 	void LogError(const char* msg, HRESULT hr);
+	void StartMtaThread();
+	void StopMtaThread();
 
 public:
 	WasapiSoundManager(Emulator* emu);
