@@ -33,7 +33,7 @@ void FdsAudio::UpdateOutput()
 	uint8_t outputLevel = (_waveTable[_wavePosition] * level) / 1152;
 
 	if(_lastOutput != outputLevel) {
-		_console->GetApu()->AddExpansionAudioDelta(AudioChannel::FDS, outputLevel - _lastOutput);
+		_console->GetApu()->AddExpansionAudioDelta(AudioChannel::FDS, (outputLevel - _lastOutput) * 20);
 		_lastOutput = outputLevel;
 	}
 }
