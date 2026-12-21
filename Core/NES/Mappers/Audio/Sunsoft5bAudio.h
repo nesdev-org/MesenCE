@@ -70,7 +70,7 @@ private:
 			}
 		}
 
-		_console->GetApu()->AddExpansionAudioDelta(AudioChannel::Sunsoft5B, summedOutput - _lastOutput);
+		_console->GetApu()->AddExpansionAudioDelta(AudioChannel::Sunsoft5B, (summedOutput - _lastOutput) * 15);
 		_lastOutput = summedOutput;
 	}
 

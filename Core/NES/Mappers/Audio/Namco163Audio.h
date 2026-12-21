@@ -107,7 +107,7 @@ private:
 		for(int i = 7, min = 7 - GetNumberOfChannels(); i >= min; i--) {
 			summedOutput += _channelOutput[i];
 		}
-		summedOutput /= GetNumberOfChannels() + 1;
+		summedOutput = (summedOutput * 20) / (GetNumberOfChannels() + 1);
 
 		_console->GetApu()->AddExpansionAudioDelta(AudioChannel::Namco163, summedOutput - _lastOutput);
 		_lastOutput = summedOutput;
