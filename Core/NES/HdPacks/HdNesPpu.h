@@ -81,7 +81,6 @@ public:
 	{
 		uint16_t bufferOffset = (_scanline << 8) + _cycle - 1;
 		uint16_t& pixel = _currentOutputBuffer[bufferOffset];
-		_lastSprite = nullptr;
 
 		if(IsRenderingEnabled() || ((_videoRamAddr & 0x3F00) != 0x3F00)) {
 			uint32_t color = GetPixelColor();
@@ -111,7 +110,7 @@ public:
 			tileInfo.XScroll = _xScroll;
 			tileInfo.TmpVideoRamAddr = _tmpVideoRamAddr;
 
-			if(_lastSprite && _mask.SpritesEnabled) {
+			if(_prevRenderingEnabled && _mask.SpritesEnabled) {
 				int j = 0;
 				for(uint8_t i = 0; i < _spriteCount; i++) {
 					int32_t shift = (int32_t)_cycle - _spriteTiles[i].SpriteX - 1;
