@@ -119,7 +119,6 @@ template<class T> void NesPpu<T>::Reset(bool softReset)
 	_intensifyColorBits = 0;
 	_paletteRamMask = 0x3F;
 	_lastUpdatedPixel = -1;
-	_lastSprite = nullptr;
 	_oamCopybuffer = 0;
 	_spriteInRange = false;
 	_sprite0Added = false;
@@ -860,8 +859,6 @@ template<class T> uint8_t NesPpu<T>::GetPixelColor()
 		//If the dot is skipped, all sprite shifters are active on the first dot of the scanline.
 		uint8_t remainingShifters = _dotSkipped ? 0xFF : _activeSpriteShifters;
 
-		_lastSprite = &_spriteTiles[BitUtilities::GetHighestBitIndex(_activeSpriteShifters)];
-
 		//Output+shift all active sprite shifters.
 		while(remainingShifters) {
 			uint8_t i = BitUtilities::GetHighestBitIndex(remainingShifters);
@@ -874,7 +871,6 @@ template<class T> uint8_t NesPpu<T>::GetPixelColor()
 			if(currColor != 0) {
 				spriteIndex = i;
 				spriteColor = currColor;
-				_lastSprite = &sprite;
 			}
 			sprite.HighByte <<= 1;
 			sprite.LowByte <<= 1;
@@ -892,7 +888,6 @@ template<class T> uint8_t NesPpu<T>::GetPixelColor()
 					NesSpriteInfo& sprite = _spriteTiles[spriteIndex];
 					uint32_t shift = (int32_t)_cycle - sprite.SpriteX - 1;
 					if(shift < 8) {
-						_lastSprite = &sprite;
 						spriteColor = ((sprite.LowByte << shift) & 0x80) >> 7 | ((sprite.HighByte << shift) & 0x80) >> 6;
 						if(spriteColor) {
 							break;

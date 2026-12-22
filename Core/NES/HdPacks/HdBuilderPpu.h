@@ -65,7 +65,6 @@ public:
 			BaseMapper* mapper = _console->GetMapper();
 			bool isChrRam = !mapper->HasChrRom();
 
-			_lastSprite = nullptr;
 			uint32_t color = GetPixelColor();
 			_currentOutputBuffer[(_scanline << 8) + _cycle - 1] = _paletteRam[color & 0x03 ? color : 0];
 			uint32_t backgroundColor = 0;
@@ -89,27 +88,35 @@ public:
 			}
 
 			bool hasBgSprite = false;
-			if(_lastSprite && _mask.SpritesEnabled) {
-				uint8_t spriteIndex = (uint8_t)(_lastSprite - _spriteTiles);
-				NesSpriteInfoEx& spriteInfoEx = _exSpriteInfo[spriteIndex];
+			if(_prevRenderingEnabled && _mask.SpritesEnabled) {
+				int spriteCount = 0;
+				for(uint8_t i = 0; i < _spriteCount && spriteCount < 4; i++) {
+					uint32_t shift = (int32_t)_cycle - _spriteTiles[i].SpriteX - 1;
+					if(shift >= 8) {
+						continue;
+					}
+					spriteCount++;
 
-				if(backgroundColor == 0) {
+					NesSpriteInfo& spriteInfo = _spriteTiles[i];
+					NesSpriteInfoEx& spriteInfoEx = _exSpriteInfo[i];
+					if(spriteInfoEx.AbsoluteTileAddr >= 0) {
+						HdPpuTileInfo sprite = {};
+						sprite.TileIndex = (isChrRam ? (spriteInfoEx.TileAddr & _chrRamIndexMask) : spriteInfoEx.AbsoluteTileAddr) / 16;
+						sprite.PaletteColors = ReadPaletteRam(spriteInfo.PaletteOffset + 3) | (ReadPaletteRam(spriteInfo.PaletteOffset + 2) << 8) | (ReadPaletteRam(spriteInfo.PaletteOffset + 1) << 16) | 0xFF000000;
+						sprite.IsChrRamTile = isChrRam;
+						mapper->CopyChrTile(spriteInfoEx.AbsoluteTileAddr & 0xFFFFFFF0, sprite.TileData);
+
+						_hdPackBuilder->ProcessTile(_cycle - 1, _scanline, spriteInfoEx.AbsoluteTileAddr, sprite, mapper, false, _bankHashes[spriteInfoEx.TileAddr / _chrRamBankSize], false);
+					}
+				}
+
+				if(spriteCount > 0 && backgroundColor == 0) {
 					for(uint8_t i = 0; i < _spriteCount; i++) {
 						if(_spriteTiles[i].BackgroundPriority) {
 							hasBgSprite = true;
 							break;
 						}
 					}
-				}
-
-				if(spriteInfoEx.AbsoluteTileAddr >= 0) {
-					HdPpuTileInfo sprite = {};
-					sprite.TileIndex = (isChrRam ? (spriteInfoEx.TileAddr & _chrRamIndexMask) : spriteInfoEx.AbsoluteTileAddr) / 16;
-					sprite.PaletteColors = ReadPaletteRam(_lastSprite->PaletteOffset + 3) | (ReadPaletteRam(_lastSprite->PaletteOffset + 2) << 8) | (ReadPaletteRam(_lastSprite->PaletteOffset + 1) << 16) | 0xFF000000;
-					sprite.IsChrRamTile = isChrRam;
-					mapper->CopyChrTile(spriteInfoEx.AbsoluteTileAddr & 0xFFFFFFF0, sprite.TileData);
-
-					_hdPackBuilder->ProcessTile(_cycle - 1, _scanline, spriteInfoEx.AbsoluteTileAddr, sprite, mapper, false, _bankHashes[spriteInfoEx.TileAddr / _chrRamBankSize], false);
 				}
 			}
 
