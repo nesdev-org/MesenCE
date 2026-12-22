@@ -5,6 +5,6 @@ namespace Mesen.Config
 {
 	public partial class HistoryViewerConfig : BaseWindowConfig<HistoryViewerConfig>
 	{
-		[ObservableProperty] public partial int Volume { get; set; } = 100;
+		[ObservableProperty][MinMax(0, AudioConfig.MaxVolume)] public partial int Volume { get; set; } = 100;
 	}
 }

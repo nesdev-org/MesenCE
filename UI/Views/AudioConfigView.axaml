@@ -84,16 +84,16 @@
 							</StackPanel>
 
 							<TextBlock Grid.Row="4" Grid.Column="0" Text="{l:Translate lblVolume}" Margin="0 -8 0 0" />
-							<c:MesenSlider
-								Margin="0 -8 0 0"
-								Grid.Row="4"
-								Grid.Column="1"
-								Minimum="0"
-								Maximum="100"
-								Width="150"
-								Value="{Binding Config.MasterVolume}"
-								HorizontalAlignment="Left"
-							/>
+							<StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0 -8 0 0">
+								<c:VolumeSlider Width="150" Value="{Binding Config.MasterVolume}" />
+								<TextBlock Text="%" VerticalAlignment="Center" Margin="0 0 0 3" />
+								<c:HelpTooltip
+									Margin="2 0 0 3"
+									IsWarning="True"
+									IsVisible="{Binding HasVolumeWarning}"
+									Text="{x:Static c:VolumeSlider.WarningText}"
+								/>
+							</StackPanel>
 						</Grid>
 					</c:OptionSection>
 
@@ -112,6 +112,7 @@
 								Value="{Binding Config.VolumeReduction}"
 								HorizontalAlignment="Left"
 							/>
+							<TextBlock Text="%" VerticalAlignment="Center" Margin="0 -8 0 3" />
 						</StackPanel>
 					</c:OptionSection>
 

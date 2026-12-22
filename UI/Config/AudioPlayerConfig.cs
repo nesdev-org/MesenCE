@@ -11,7 +11,7 @@ namespace Mesen.Config
 {
 	public partial class AudioPlayerConfig : BaseConfig<AudioPlayerConfig>
 	{
-		[ObservableProperty] public partial UInt32 Volume { get; set; } = 100;
+		[ObservableProperty][MinMax(0, AudioConfig.MaxVolume)] public partial UInt32 Volume { get; set; } = 100;
 		[ObservableProperty] public partial bool Repeat { get; set; } = false;
 		[ObservableProperty] public partial bool Shuffle { get; set; } = false;
 

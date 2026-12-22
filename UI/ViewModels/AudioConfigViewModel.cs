@@ -14,6 +14,7 @@ namespace Mesen.ViewModels
 		[ObservableProperty] public partial AudioConfig OriginalConfig { get; set; }
 		[ObservableProperty] public partial List<string> AudioDevices { get; set; } = new();
 		[ObservableProperty] public partial bool IsLatencyWarning { get; set; } = false;
+		[ObservableProperty] public partial bool HasVolumeWarning { get; set; } = false;
 
 		public bool IsWindows { get; }
 		public Enum[] AvailableBackends { get; }
@@ -38,6 +39,10 @@ namespace Mesen.ViewModels
 
 			AddDisposable(Config.ObserveProp(nameof(Config.AudioLatency), () => {
 				UpdateLatencyWarning();
+			}));
+
+			AddDisposable(Config.ObserveProp(nameof(Config.MasterVolume), () => {
+				HasVolumeWarning = Config.MasterVolume > 100;
 			}));
 
 			AddDisposable(ReactiveHelper.RegisterRecursiveObserver(Config, (s, e) => {

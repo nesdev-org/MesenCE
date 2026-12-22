@@ -129,13 +129,16 @@ void PcePsg::Run()
 
 void PcePsg::UpdateOutput(PcEngineConfig& cfg)
 {
-	int16_t leftOutput = 0;
-	int16_t rightOutput = 0;
+	int32_t leftSum = 0;
+	int32_t rightSum = 0;
 	for(int i = 0; i < 6; i++) {
 		PcePsgChannel& ch = _channels[i];
-		leftOutput += (int32_t)ch.GetOutput(true, _state.LeftVolume) * (int32_t)cfg.ChannelVol[i] / 100;
-		rightOutput += (int32_t)ch.GetOutput(false, _state.RightVolume) * (int32_t)cfg.ChannelVol[i] / 100;
+		leftSum += (int32_t)ch.GetOutput(true, _state.LeftVolume) * (int32_t)cfg.ChannelVol[i] / 100;
+		rightSum += (int32_t)ch.GetOutput(false, _state.RightVolume) * (int32_t)cfg.ChannelVol[i] / 100;
 	}
+
+	int16_t leftOutput = (int16_t)std::clamp<int32_t>(leftSum, INT16_MIN, INT16_MAX);
+	int16_t rightOutput = (int16_t)std::clamp<int32_t>(rightSum, INT16_MIN, INT16_MAX);
 
 	if(_prevLeftOutput != leftOutput) {
 		blip_add_delta(_leftChannel, _clockCounter, leftOutput - _prevLeftOutput);
