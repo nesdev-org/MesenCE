@@ -86,8 +86,10 @@ private:
 	//Used to re-fill prefetch buffer with last opcode when REP prefix is used
 	uint8_t _opCode = 0;
 
+	//The 8x8 and 16x16 multipliers store separate internal carry/overflow flags
 	//Divisions/AAM set carry/overflow to the last carry/overflow produced by the previous MUL operation
 	bool _mulOverflow = false;
+	bool _mulOverflow16 = false;
 
 	template<typename T> __forceinline T ReadPort(uint16_t port);
 	template<typename T> __forceinline void WritePort(uint16_t port, T value);

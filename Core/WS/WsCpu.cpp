@@ -773,7 +773,9 @@ void WsCpu::AAD()
 
 	uint8_t ah = _state.AX >> 8;
 	uint8_t al = (uint8_t)_state.AX;
-	_state.AX = Add<uint8_t>((ah * imm), al, 0);
+	int32_t mulResult = (uint16_t)ah * (uint16_t)imm;
+	_mulOverflow16 = mulResult != (int16_t)mulResult;
+	_state.AX = Add<uint8_t>(mulResult, al, 0);
 }
 
 void WsCpu::AAM()
@@ -1375,9 +1377,11 @@ int32_t WsCpu::GetMultiplyResult(T x, T y)
 	if constexpr(std::is_same<T, uint16_t>::value) {
 		result = (int16_t)x * (int16_t)y;
 		overflow = result != (int16_t)result;
+		_mulOverflow16 = overflow;
 	} else {
 		result = (int8_t)x * (int8_t)y;
 		overflow = result != (int8_t)result;
+		_mulOverflow = overflow;
 	}
 
 	_state.Flags.Carry = overflow;
@@ -1386,7 +1390,6 @@ int32_t WsCpu::GetMultiplyResult(T x, T y)
 	_state.Flags.Parity = false;
 	_state.Flags.Sign = false;
 	_state.Flags.Zero = true;
-	_mulOverflow = overflow;
 
 	return result;
 }
@@ -1403,13 +1406,13 @@ void WsCpu::MulUnsigned(T x, T y)
 	_state.Flags.Sign = false;
 	_state.Flags.Zero = _console->IsColorModel();
 
-	_mulOverflow = overflow;
-
 	if constexpr(std::is_same<T, uint16_t>::value) {
 		_state.AX = (uint16_t)result;
 		_state.DX = (uint16_t)(result >> 16);
+		_mulOverflow16 = overflow;
 	} else {
 		_state.AX = (uint16_t)result;
+		_mulOverflow = overflow;
 	}
 }
 
@@ -1418,10 +1421,11 @@ void WsCpu::DivSigned(T y)
 {
 	Idle<14>();
 
+	_state.Flags.AuxCarry = false;
+
 	if constexpr(std::is_same<T, uint16_t>::value) {
-		_state.Flags.Carry = false;
-		_state.Flags.Overflow = false;
-		_state.Flags.AuxCarry = false;
+		_state.Flags.Carry = _mulOverflow16;
+		_state.Flags.Overflow = _mulOverflow16;
 		_state.Flags.Parity = false;
 		_state.Flags.Sign = false;
 
@@ -1433,23 +1437,28 @@ void WsCpu::DivSigned(T y)
 			return;
 		}
 	} else {
-		_state.Flags.AuxCarry = false;
-		_state.Flags.Carry = _mulOverflow;
-		_state.Flags.Overflow = _mulOverflow;
-
 		if(_state.AX == 0x8000 && y == 0) {
 			//CPU bug? 0x8000 / 0x00 does not trigger a divide by 0 error
 			_state.AX = 0x81;
 			_state.Flags.Zero = false;
-			_state.Flags.Parity = true;
-			_state.Flags.Sign = true;
 			_state.Flags.Carry = false;
 			_state.Flags.Overflow = false;
+			_state.Flags.Parity = true;
+			_state.Flags.Sign = true;
 			return;
 		}
 	}
 
 	if(y == 0) {
+		if constexpr(std::is_same<T, uint16_t>::value) {
+			uint32_t x = std::abs((int32_t)((_state.DX << 16) | _state.AX));
+			_state.Flags.Zero = ((x >> 12) & 0xFFFF) == 0;
+		} else {
+			uint16_t x = std::abs((int16_t)_state.AX);
+			_state.Flags.Zero = ((x >> 4) & 0xFF) == 0;
+			_state.Flags.Carry = _mulOverflow;
+			_state.Flags.Overflow = _mulOverflow;
+		}
 		_state.Flags.Parity = false;
 		_state.Flags.Sign = false;
 		ProcessInvalidDiv();
@@ -1474,6 +1483,35 @@ void WsCpu::DivSigned(T y)
 
 	if(overflow) {
 		//Result too large
+		if constexpr(std::is_same<T, uint16_t>::value) {
+			uint32_t x = std::abs((int32_t)((_state.DX << 16) | _state.AX));
+			uint16_t ya = std::abs((int16_t)y);
+			// clang-format off
+			_state.Flags.Zero = (x - ((0x9*ya)<<12) & 0xFFFFF000) == 0
+				|| ((x - ((0xB*ya)<<12)) & 0xFFFFF000) == 0
+				|| ((x - ((0xD*ya)<<12)) & 0xFFFFF000) == 0
+				|| ((x - ((0xF*ya)<<12)) & 0xFFFFF000) == 0
+				|| ((x - (0x10000000+((0xF*ya)<<12))) & 0xFFFFF000) == 0
+				|| ((x - (0x30000000+((0xD*ya)<<12))) & 0xFFFFF000) == 0
+				|| ((x - (0x50000000+((0xB*ya)<<12))) & 0xFFFFF000) == 0
+				|| ((x - (0x70000000+((0x9*ya)<<12))) & 0xFFFFF000) == 0;
+			// clang-format on
+		} else {
+			uint16_t x = std::abs((int16_t)_state.AX);
+			uint8_t ya = std::abs((int8_t)y);
+			// clang-format off
+			_state.Flags.Zero = (x - ((0x9*ya)<<4) & 0xFFF0) == 0
+				|| ((x - ((0xB*ya)<<4)) & 0xFFF0) == 0
+				|| ((x - ((0xD*ya)<<4)) & 0xFFF0) == 0
+				|| ((x - ((0xF*ya)<<4)) & 0xFFF0) == 0
+				|| ((x - (0x1000+((0xF*ya)<<4))) & 0xFFF0) == 0
+				|| ((x - (0x3000+((0xD*ya)<<4))) & 0xFFF0) == 0
+				|| ((x - (0x5000+((0xB*ya)<<4))) & 0xFFF0) == 0
+				|| ((x - (0x7000+((0x9*ya)<<4))) & 0xFFF0) == 0;
+			// clang-format on
+			_state.Flags.Carry = _mulOverflow;
+			_state.Flags.Overflow = _mulOverflow;
+		}
 		_state.Flags.Parity = false;
 		_state.Flags.Sign = false;
 		ProcessInvalidDiv();
@@ -1505,8 +1543,8 @@ void WsCpu::DivUnsigned(T y)
 	_state.Flags.Sign = false;
 
 	if constexpr(std::is_same<T, uint16_t>::value) {
-		_state.Flags.Carry = false;
-		_state.Flags.Overflow = false;
+		_state.Flags.Carry = _mulOverflow16;
+		_state.Flags.Overflow = _mulOverflow16;
 	} else {
 		_state.Flags.Carry = _mulOverflow;
 		_state.Flags.Overflow = _mulOverflow;
@@ -2287,6 +2325,7 @@ void WsCpu::Serialize(Serializer& s)
 
 	SV(_opCode);
 	SV(_mulOverflow);
+	SV(_mulOverflow16);
 #ifndef DUMMYCPU
 	SV(_prefetch);
 #endif
