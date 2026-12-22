@@ -8,6 +8,7 @@
 	xmlns:vm="using:Mesen.ViewModels"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" d:DesignWidth="512" d:DesignHeight="505"
+	Name="root"
 	x:Class="Mesen.Windows.MainWindow"
 	Width="512" Height="505"
 	MinWidth="160" MinHeight="144"
@@ -49,13 +50,12 @@
 				/>
 			</Canvas>
 
-			<Panel IsVisible="{Binding IsSoftwareRendererVisible}">
+			<Panel DataContext="{Binding SoftwareRenderer}" IsVisible="{Binding DataContext.IsSoftwareRendererVisible, ElementName=root}">
 				<c:SoftwareRendererView
 					Name="SoftwareRenderer"
-					DataContext="{Binding SoftwareRenderer}"
 					Width="{Binding Width}"
 					Height="{Binding Height}"
-			  />
+				/>
 			</Panel>
 		</Panel>
 	</DockPanel>

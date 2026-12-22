@@ -44,8 +44,8 @@ public:
 	{
 		//Merge both audio streams into one
 		for(size_t i = 0; i < sampleCountA && i < sampleCountB; i++) {
-			inOutA[i * 2] += inB[i * 2];
-			inOutA[i * 2 + 1] += inB[i * 2 + 1];
+			inOutA[i * 2] = (int16_t)std::clamp<int32_t>((int32_t)inOutA[i * 2] + inB[i * 2], INT16_MIN, INT16_MAX);
+			inOutA[i * 2 + 1] = (int16_t)std::clamp<int32_t>((int32_t)inOutA[i * 2 + 1] + inB[i * 2 + 1], INT16_MIN, INT16_MAX);
 		}
 
 		//Move any extra samples back to the start of the buffer and update sample count accordingly

@@ -11,12 +11,14 @@ namespace Mesen.Config
 {
 	public partial class AudioConfig : BaseConfig<AudioConfig>
 	{
+		public const int MaxVolume = 200;
+
 		[ObservableProperty] public partial AudioBackendType AudioBackend { get; set; } = AudioBackendType.Default;
 		[ObservableProperty] public partial string AudioDevice { get; set; } = "";
 		[ObservableProperty] public partial bool EnableAudio { get; set; } = true;
 		[ObservableProperty] public partial bool DisableDynamicSampleRate { get; set; } = false;
 
-		[ObservableProperty][MinMax(0, 100)] public partial UInt32 MasterVolume { get; set; } = 100;
+		[ObservableProperty][MinMax(0, MaxVolume)] public partial UInt32 MasterVolume { get; set; } = 100;
 		[ObservableProperty] public partial AudioSampleRate SampleRate { get; set; } = AudioSampleRate._48000;
 		[ObservableProperty][MinMax(15, 300)] public partial UInt32 AudioLatency { get; set; } = 30;
 

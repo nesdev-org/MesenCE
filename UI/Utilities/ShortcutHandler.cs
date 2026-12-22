@@ -460,10 +460,10 @@ namespace Mesen.Utilities
 		private void IncreaseVolume()
 		{
 			if(MainWindowModel.AudioPlayer == null) {
-				ConfigManager.Config.Audio.MasterVolume = (uint)Math.Min(100, (int)ConfigManager.Config.Audio.MasterVolume + 5);
+				ConfigManager.Config.Audio.MasterVolume = (uint)Math.Min(AudioConfig.MaxVolume, (int)ConfigManager.Config.Audio.MasterVolume + 10);
 				ConfigManager.Config.Audio.ApplyConfig();
 			} else {
-				ConfigManager.Config.AudioPlayer.Volume = (uint)Math.Min(100, (int)ConfigManager.Config.AudioPlayer.Volume + 5);
+				ConfigManager.Config.AudioPlayer.Volume = (uint)Math.Min(AudioConfig.MaxVolume, (int)ConfigManager.Config.AudioPlayer.Volume + 10);
 				ConfigManager.Config.AudioPlayer.ApplyConfig();
 			}
 		}
@@ -471,10 +471,10 @@ namespace Mesen.Utilities
 		private void DecreaseVolume()
 		{
 			if(MainWindowModel.AudioPlayer == null) {
-				ConfigManager.Config.Audio.MasterVolume = (uint)Math.Max(0, (int)ConfigManager.Config.Audio.MasterVolume - 5);
+				ConfigManager.Config.Audio.MasterVolume = (uint)Math.Max(0, (int)ConfigManager.Config.Audio.MasterVolume - 10);
 				ConfigManager.Config.Audio.ApplyConfig();
 			} else {
-				ConfigManager.Config.AudioPlayer.Volume = (uint)Math.Max(0, (int)ConfigManager.Config.AudioPlayer.Volume - 5);
+				ConfigManager.Config.AudioPlayer.Volume = (uint)Math.Max(0, (int)ConfigManager.Config.AudioPlayer.Volume - 10);
 				ConfigManager.Config.AudioPlayer.ApplyConfig();
 			}
 		}

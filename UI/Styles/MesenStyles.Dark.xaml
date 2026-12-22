@@ -83,6 +83,7 @@
 					<Color x:Key="MesenMenuMarginEndColor">#FF202020</Color>
 					<Color x:Key="MesenMenuSeparatorBackground">#40FFFFFF</Color>
 					<SolidColorBrush x:Key="MesenNotRecommendedInactiveBrush">DarkGray</SolidColorBrush>
+					<SolidColorBrush x:Key="MesenSoftLimitExceededTextBrush" Color="#E89A1C" />
 
 					<!-- tooltips -->
 					<Color x:Key="ToolTipBackground">#181818</Color>

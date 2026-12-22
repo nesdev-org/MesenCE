@@ -31,18 +31,14 @@
 				<c:IconButton DockPanel.Dock="Left" Icon="Assets/MediaPlay.png" Width="40" Height="30" Margin="0 0 10 0" IsVisible="{Binding IsPaused}" Command="{Binding TogglePause}" />
 				<c:IconButton DockPanel.Dock="Left" Icon="Assets/MediaPause.png" Width="40" Height="30" Margin="0 0 10 0" IsVisible="{Binding !IsPaused}" Command="{Binding TogglePause}" />
 
-				<StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="15 0 0 0">
-					<c:MesenSlider
-					  Minimum="0"
-					  Maximum="100"
-					  Value="{Binding Config.Volume}"
-						Width="100"
-						TickFrequency="10"
-						HideValue="True"
-						Margin="0 -10 0 0"
-					/>
-					<TextBlock Text="{l:Translate lblVolume}" HorizontalAlignment="Center" Margin="0 -4 0 0" />
-				</StackPanel>
+				<c:VolumeSlider
+					DockPanel.Dock="Right"
+					VerticalAlignment="Center"
+					Margin="15 0 0 0"
+					Width="120"
+					PlainValue="True"
+					Value="{Binding Config.Volume}"
+				/>
 			
 				<TextBlock MinWidth="30" Text="{Binding TotalTimeText}" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="5 0 10 0" />
 				<TextBlock Text=" / " DockPanel.Dock="Right" VerticalAlignment="Center" />
@@ -69,13 +65,12 @@
 				/>
 			</Canvas>
 			
-			<Panel IsVisible="{Binding IsSoftwareRendererVisible}">
+			<Panel DataContext="{Binding SoftwareRenderer}" IsVisible="{Binding DataContext.IsSoftwareRendererVisible, ElementName=root}">
 				<c:SoftwareRendererView
 					Name="SoftwareRenderer"
-					DataContext="{Binding SoftwareRenderer}"
 					Width="{Binding Width}"
 					Height="{Binding Height}"
-			  />
+				/>
 			</Panel>
 		</Panel>
 	</DockPanel>

@@ -79,6 +79,7 @@
 					<SolidColorBrush x:Key="ThemeControlHighlightLowBrush" Color="Gray" />
 
 					<SolidColorBrush x:Key="MesenNotRecommendedInactiveBrush">DarkGray</SolidColorBrush>
+					<SolidColorBrush x:Key="MesenSoftLimitExceededTextBrush" Color="#B06000" />
 
 					<SolidColorBrush x:Key="MesenDockTabPointerOverBrush" Color="#40808080" />
 

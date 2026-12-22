@@ -58,10 +58,20 @@
 		<Style Selector="c|MesenSlider[Orientation=Horizontal] Slider">
 			<Setter Property="Margin" Value="0 0 0 0" />
 		</Style>
+
+		<Style Selector="c|MesenSlider.softLimitExceeded > Panel > DockPanel">
+			<Setter Property="ToolTip.Tip" Value="{Binding $parent[c:MesenSlider].SoftLimitWarning}" />
+		</Style>
+		<Style Selector="c|MesenSlider.softLimitExceeded DockPanel > TextBox, c|MesenSlider.softLimitExceeded TextBlock.PlainValue">
+			<Setter Property="TextElement.Foreground" Value="{DynamicResource MesenSoftLimitExceededTextBrush}" />
+		</Style>
+		<Style Selector="c|MesenSlider.softLimitExceeded Slider /template/ RepeatButton#PART_DecreaseButton, c|MesenSlider.softLimitExceeded Slider /template/ Thumb">
+			<Setter Property="Background" Value="#E89A1C" />
+		</Style>
 	</UserControl.Styles>
 	
 	<Panel>
-		<DockPanel Classes.visibleText="{Binding Text.Length, ElementName=root}">
+		<DockPanel Background="Transparent" Classes.visibleText="{Binding Text.Length, ElementName=root}">
 			<TextBlock
 				DockPanel.Dock="Bottom"
 				Classes="VerticalText"
@@ -73,10 +83,28 @@
 				Max="{Binding Maximum, ElementName=root}"
 				Value="{Binding Value, ElementName=root}"
 				HorizontalContentAlignment="Center"
-				IsVisible="{Binding !HideValue, ElementName=root}"
+			>
+				<c:MesenNumericTextBox.IsVisible>
+					<MultiBinding Converter="{x:Static BoolConverters.And}">
+						<Binding Path="!HideValue" ElementName="root" />
+						<Binding Path="!PlainValue" ElementName="root" />
+					</MultiBinding>
+				</c:MesenNumericTextBox.IsVisible>
+			</c:MesenNumericTextBox>
+
+			<TextBlock
+				DockPanel.Dock="Right"
+				Classes="PlainValue"
+				Text="{Binding Value, ElementName=root, StringFormat={}{0}%}"
+				IsVisible="{Binding PlainValue, ElementName=root}"
+				VerticalAlignment="Top"
+				TextAlignment="Right"
+				MinWidth="32"
+				Margin="2 2 0 0"
 			/>
 
 			<Slider
+				Name="Slider"
 				Minimum="{Binding Minimum, ElementName=root}"
 				Maximum="{Binding Maximum, ElementName=root}"
 				Orientation="{Binding Orientation, ElementName=root}"

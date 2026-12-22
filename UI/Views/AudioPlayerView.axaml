@@ -21,11 +21,12 @@
 		<Color x:Key="SliderTrackFill">Gray</Color>
 		<Color x:Key="SliderTrackFillPointerOver">Gray</Color>
 		<Color x:Key="SliderTrackFillPressed">Gray</Color>
+		<Color x:Key="SliderTickBarFill">Gray</Color>
 	</UserControl.Resources>
 
 	<UserControl.Styles>
-		<Style Selector="Slider TickBar">
-			<Setter Property="Fill" Value="Gray" />
+		<Style Selector="c|VolumeSlider TextBlock">
+			<Setter Property="Foreground" Value="Gray" />
 		</Style>
 
 		<Style Selector="Button.Toggle">
@@ -71,14 +72,11 @@
 			</StackPanel>
 
 			<Panel VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0 0 5 0">
-				<c:MesenSlider
-					Width="100"
-					HideValue="True"
-					TickFrequency="10"
-					Minimum="0"
-					Maximum="100"
+				<c:VolumeSlider
+					Width="120"
+					PlainValue="True"
 					Value="{Binding Config.Volume}"
-			/>
+				/>
 			</Panel>
 		</Panel>
 	</Panel>

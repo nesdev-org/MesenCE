@@ -128,6 +128,10 @@ void SoundMixer::PlayAudioBuffer(int16_t* samples, uint32_t sampleCount, uint32_
 		for(uint32_t i = 0; i < count * 2; i++) {
 			out[i] = (int32_t)out[i] * (int32_t)masterVolume / 100;
 		}
+	} else if(masterVolume > 100) {
+		for(uint32_t i = 0; i < count * 2; i++) {
+			out[i] = (int16_t)std::clamp<int32_t>((int32_t)out[i] * (int32_t)masterVolume / 100, INT16_MIN, INT16_MAX);
+		}
 	}
 
 	RewindManager* rewindManager = _emu->GetRewindManager();

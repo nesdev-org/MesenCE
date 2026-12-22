@@ -1,0 +1,22 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:l="using:Mesen.Localization"
+	xmlns:cfg="using:Mesen.Config"
+	mc:Ignorable="d" d:DesignWidth="150" d:DesignHeight="40"
+	x:Name="root"
+	x:Class="Mesen.Controls.VolumeSlider"
+>
+	<c:MesenSlider
+		Minimum="0"
+		Maximum="{x:Static cfg:AudioConfig.MaxVolume}"
+		TickFrequency="25"
+		SoftLimit="100"
+		SoftLimitWarning="{l:Translate lblVolumeWarning}"
+		PlainValue="{Binding PlainValue, ElementName=root}"
+		Value="{Binding Value, ElementName=root}"
+	/>
+</UserControl>
