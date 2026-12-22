@@ -15,6 +15,7 @@
 #include "Shared/Video/VideoDecoder.h"
 #include "Shared/Video/VideoRenderer.h"
 #include "Shared/Video/BaseVideoFilter.h"
+#include "Shared/RomInfo.h"
 
 SaveStateManager::SaveStateManager(Emulator* emu)
 {
@@ -25,9 +26,19 @@ SaveStateManager::SaveStateManager(Emulator* emu)
 string SaveStateManager::GetStateFilepath(int stateIndex)
 {
 	string romFile = _emu->GetRomInfo().RomFile.GetFileName();
+
 	string folder = FolderUtilities::GetSaveStateFolder();
-	string filename = FolderUtilities::GetFilename(romFile, false) + "_" + std::to_string(stateIndex) + ".mss";
-	return FolderUtilities::CombinePath(folder, filename);
+	string ext = FolderUtilities::GetExtension(romFile);
+	string filename = FolderUtilities::GetFilename(romFile, false) + "_" + std::to_string(stateIndex) + ext + ".mss";
+	string path = FolderUtilities::CombinePath(FolderUtilities::CombinePath(folder, RomInfo::GetConsoleName(ext)), filename);
+	if(!((VirtualFile)path).IsValid()) {
+		string oldPath = FolderUtilities::CombinePath(folder, FolderUtilities::GetFilename(romFile, false) + "_" + std::to_string(stateIndex) + ".mss");
+		if(((VirtualFile)oldPath).IsValid() && !FolderUtilities::RenamePath(oldPath, path)) {
+			//Couldn't move the file, keep using the old path
+			return oldPath;
+		}
+	}
+	return path;
 }
 
 void SaveStateManager::SelectSaveSlot(int slotIndex)
@@ -105,6 +116,7 @@ bool SaveStateManager::SaveState(string filepath, bool showSuccessMessage)
 void SaveStateManager::SaveState(int stateIndex, bool displayMessage)
 {
 	string filepath = SaveStateManager::GetStateFilepath(stateIndex);
+	FolderUtilities::CreateFolder(FolderUtilities::GetFolderName(filepath));
 	if(SaveState(filepath, false)) {
 		if(displayMessage) {
 			MessageManager::DisplayMessage("SaveStates", "SaveStateSaved", std::to_string(stateIndex));
@@ -270,7 +282,8 @@ void SaveStateManager::SaveRecentGame(string romName, string romPath, string pat
 		return;
 	}
 
-	string filename = FolderUtilities::GetFilename(_emu->GetRomInfo().RomFile.GetFileName(), false) + ".rgd";
+	string romFilename = FolderUtilities::GetFilename(_emu->GetRomInfo().RomFile.GetFileName(), true);
+	string filename = FolderUtilities::GetFilename(romFilename, false) + FolderUtilities::GetExtension(romFilename) + ".rgd";
 	ZipWriter writer;
 	writer.Initialize(FolderUtilities::CombinePath(FolderUtilities::GetRecentGamesFolder(), filename));
 

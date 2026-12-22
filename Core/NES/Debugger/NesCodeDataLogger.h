@@ -23,8 +23,8 @@ protected:
 	}
 
 public:
-	NesCodeDataLogger(Debugger* debugger, MemoryType memType, uint32_t memSize, CpuType cpuType, uint32_t romCrc32, CodeDataLogger* chrRomCdl)
-		: CodeDataLogger(debugger, memType, memSize, cpuType, romCrc32)
+	NesCodeDataLogger(Debugger* debugger, MemoryType memType, uint32_t memSize, CpuType cpuType, uint32_t romCrc32, string romName, CodeDataLogger* chrRomCdl)
+		: CodeDataLogger(debugger, memType, memSize, cpuType, romCrc32, romName)
 	{
 		_chrRomCdl = chrRomCdl;
 	}

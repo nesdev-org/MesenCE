@@ -55,8 +55,6 @@ class NesDebugger final : public IDebugger
 
 	unique_ptr<DummyNesCpu> _dummyCpu;
 
-	string _cdlFile;
-
 	bool IsRegister(MemoryOperationInfo& op);
 	__forceinline void ProcessCallStackUpdates(AddressInfo& destAddr, uint16_t destPc, uint8_t sp);
 

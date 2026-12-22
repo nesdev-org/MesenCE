@@ -56,7 +56,7 @@ namespace Mesen.ViewModels
 
 				List<string> files = Directory.GetFiles(ConfigManager.RecentGamesFolder, "*.rgd").OrderByDescending((file) => new FileInfo(file).LastWriteTime).ToList();
 				for(int i = 0; i < files.Count && entries.Count < 72; i++) {
-					entries.Add(new RecentGameInfo() { FileName = files[i], Name = Path.GetFileNameWithoutExtension(files[i]) });
+					entries.Add(new RecentGameInfo() { FileName = files[i], Name = Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(files[i])) });
 				}
 			} else {
 				if(!Visible) {
@@ -65,10 +65,10 @@ namespace Mesen.ViewModels
 
 				Title = mode == GameScreenMode.LoadState ? ResourceHelper.GetMessage("LoadStateDialog") : ResourceHelper.GetMessage("SaveStateDialog");
 
-				string romName = EmuApi.GetRomInfo().GetRomName();
+				RomInfo romInfo = EmuApi.GetRomInfo();
 				for(int i = 0; i < (mode == GameScreenMode.LoadState ? 11 : 10); i++) {
 					entries.Add(new RecentGameInfo() {
-						FileName = Path.Combine(ConfigManager.SaveStateFolder, romName + "_" + (i + 1) + "." + FileDialogHelper.MesenSaveStateExt),
+						FileName = FolderHelper.GetSaveStatePath(romInfo, i + 1),
 						StateIndex = i + 1,
 						Name = i == 10 ? ResourceHelper.GetMessage("AutoSave") : ResourceHelper.GetMessage("SlotNumber", i + 1),
 						SaveMode = mode == GameScreenMode.SaveState
@@ -76,7 +76,7 @@ namespace Mesen.ViewModels
 				}
 				if(mode == GameScreenMode.LoadState) {
 					entries.Add(new RecentGameInfo() {
-						FileName = Path.Combine(ConfigManager.RecentGamesFolder, romName + ".rgd"),
+						FileName = FolderHelper.GetRecentGamePath(romInfo),
 						Name = ResourceHelper.GetMessage("LastSession")
 					});
 				}

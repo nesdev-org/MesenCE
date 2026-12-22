@@ -43,7 +43,7 @@ bool HistoryViewer::Initialize(Emulator* mainEmu)
 	_emu->GetSettings()->GetPreferences().ShowDebugInfo = false;
 
 	//Disable battery saving for this instance
-	_emu->GetBatteryManager()->Initialize("");
+	_emu->GetBatteryManager()->Initialize("", "");
 
 	_history = mainEmu->GetRewindManager()->GetHistory();
 

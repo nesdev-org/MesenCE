@@ -66,6 +66,11 @@ void FolderUtilities::SetFolderOverrides(string saveFolder, string saveStateFold
 	_firmwareFolderOverride = firmwareFolder;
 }
 
+bool FolderUtilities::HasSaveFolderOverride()
+{
+	return !_saveFolderOverride.empty();
+}
+
 string FolderUtilities::GetSaveFolder()
 {
 	string folder;
@@ -233,4 +238,15 @@ string FolderUtilities::CombinePath(string folder, string filename)
 	} else {
 		return folder + filename;
 	}
+}
+
+bool FolderUtilities::RenamePath(string src, string dst)
+{
+	std::error_code errorCode;
+	fs::path dstPath = fs::u8path(dst);
+	if(dstPath.has_parent_path()) {
+		fs::create_directories(dstPath.parent_path(), errorCode);
+	}
+	fs::rename(fs::u8path(src), dstPath, errorCode);
+	return !errorCode;
 }

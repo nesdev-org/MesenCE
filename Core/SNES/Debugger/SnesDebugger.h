@@ -70,8 +70,6 @@ class SnesDebugger final : public IDebugger
 	bool _runCoprocessors = false;
 	bool _runSpc = false;
 
-	string _cdlFile;
-
 	SnesCpuState& GetCpuState();
 	bool IsRegister(uint32_t addr);
 	__forceinline void ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint8_t cpuFlags, uint16_t sp);

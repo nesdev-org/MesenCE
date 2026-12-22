@@ -68,6 +68,8 @@ namespace Mesen
 						return;
 					}
 
+					ConfigManager.Config.MigrateData();
+
 					try {
 						desktop.MainWindow = new MainWindow();
 					} catch {

@@ -103,6 +103,8 @@ Debugger::Debugger(Emulator* emu, IConsole* console)
 		_debuggers[(int)type].Evaluator.reset(new ExpressionEvaluator(this, _debuggers[(int)type].Debugger.get(), type));
 	}
 
+	_cdlManager->LoadCdlFiles();
+
 	for(CpuType type : _cpuTypes) {
 		_debuggers[(int)type].Debugger->Init();
 		_debuggers[(int)type].Debugger->ProcessConfigChange();
@@ -131,6 +133,7 @@ Debugger::Debugger(Emulator* emu, IConsole* console)
 Debugger::~Debugger()
 {
 	Release();
+	_cdlManager->SaveCdlFiles();
 }
 
 void Debugger::Release()

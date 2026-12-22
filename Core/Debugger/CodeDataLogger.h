@@ -15,12 +15,13 @@ protected:
 	MemoryType _memType = {};
 	uint32_t _memSize = 0;
 	uint32_t _romCrc32 = 0;
+	string _cdlFile = "";
 
 	virtual void InternalLoadCdlFile(uint8_t* cdlData, uint32_t cdlSize) {}
 	virtual void InternalSaveCdlFile(ofstream& cdlFile) {}
 
 public:
-	CodeDataLogger(Debugger* debugger, MemoryType memType, uint32_t memSize, CpuType cpuType, uint32_t romCrc32);
+	CodeDataLogger(Debugger* debugger, MemoryType memType, uint32_t memSize, CpuType cpuType, uint32_t romCrc32, string romName);
 	virtual ~CodeDataLogger();
 
 	virtual void Reset();
@@ -31,6 +32,7 @@ public:
 	bool LoadCdlFile(string cdlFilepath, bool autoResetCdl);
 	bool SaveCdlFile(string cdlFilepath);
 	string GetCdlFilePath(string romName);
+	string GetCdlFile() { return _cdlFile; }
 
 	template<uint8_t flags = 0, uint8_t accessWidth = 1>
 	void SetCode(int32_t absoluteAddr)

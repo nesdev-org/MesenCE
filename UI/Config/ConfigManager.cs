@@ -283,8 +283,10 @@ namespace Mesen.Config
 				defaultMappings = DefaultKeyMappingType.Xbox | DefaultKeyMappingType.ArrowKeys;
 			}
 
+			bool dataMigrated = Config.DataMigrated;
 			_config = Configuration.CreateConfig();
 			Config.DefaultKeyMappings = defaultMappings;
+			Config.DataMigrated = dataMigrated;
 			if(initDefaults) {
 				Config.InitializeDefaults();
 				Config.ConfigUpgrade = (int)ConfigUpgradeHint.NextValue - 1;

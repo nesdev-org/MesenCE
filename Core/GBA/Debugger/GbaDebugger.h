@@ -48,8 +48,6 @@ class GbaDebugger final : public IDebugger
 	uint32_t _prevProgramCounter = 0;
 	uint8_t _prevFlags = 0;
 
-	string _cdlFile;
-
 	__forceinline void ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc);
 	template<uint8_t accessWidth> void ProcessInstruction();
 

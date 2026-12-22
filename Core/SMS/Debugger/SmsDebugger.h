@@ -48,8 +48,6 @@ class SmsDebugger final : public IDebugger
 	uint16_t _prevStackPointer = 0;
 	uint32_t _prevProgramCounter = 0;
 
-	string _cdlFile;
-
 	__forceinline uint8_t GetPrevOpCodeSize();
 	__forceinline void ProcessCallStackUpdates(AddressInfo& destAddr, uint16_t destPc, uint16_t sp);
 
