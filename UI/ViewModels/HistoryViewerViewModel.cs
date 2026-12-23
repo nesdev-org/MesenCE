@@ -135,14 +135,16 @@ namespace Mesen.ViewModels
 
 		private List<object> InitExportItems(HistoryViewerWindow wnd)
 		{
+			const uint blockSize = 30;
+
 			uint segmentStart = 0;
 			int itemCount = 0;
 			List<object> actions = new();
 			for(int i = 0; i < _segments.Length; i++) {
-				if((_segments[i] - segmentStart) / _fps > 2) {
+				UInt32 segStart = segmentStart;
+				UInt32 segEnd = _segments[i] + blockSize;
+				if(segEnd > segStart && (segEnd - segStart) / _fps > 2) {
 					//Only list segments that are at least 2 seconds long
-					UInt32 segStart = segmentStart;
-					UInt32 segEnd = _segments[i];
 					TimeSpan start = new TimeSpan(0, 0, (int)(segmentStart / _fps));
 					TimeSpan end = new TimeSpan(0, 0, (int)(segEnd / _fps));
 
@@ -174,8 +176,8 @@ namespace Mesen.ViewModels
 					itemCount++;
 				}
 
-				//Next segment starts 60 "frames" after the end of the current one
-				segmentStart = _segments[i] + 60;
+				//Next segment starts 30 "frames" after the end of the current one
+				segmentStart = _segments[i] + blockSize;
 			}
 
 			return actions;

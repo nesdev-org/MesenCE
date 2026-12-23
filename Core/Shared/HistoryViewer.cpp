@@ -107,6 +107,7 @@ void HistoryViewer::SeekTo(uint32_t seekPosition)
 
 		_emu->GetSoundMixer()->StopAudio(true);
 		_pollCounter = 0;
+		_frameCounter = 0;
 	}
 }
 
@@ -184,7 +185,7 @@ bool HistoryViewer::SetInput(BaseControlDevice* device)
 			device->SetRawState(state);
 		}
 	}
-	if(port == 0 && _pollCounter < RewindManager::BufferSize) {
+	if(port == 0) {
 		_pollCounter++;
 	}
 	return true;
@@ -196,7 +197,9 @@ void HistoryViewer::ProcessEndOfFrame()
 		return;
 	}
 
-	if(_pollCounter >= (uint32_t)_history[_position].FrameCount) {
+	_frameCounter++;
+	if(_frameCounter >= (uint32_t)_history[_position].FrameCount) {
+		_frameCounter = 0;
 		_pollCounter = 0;
 		_position++;
 

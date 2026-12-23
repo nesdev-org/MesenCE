@@ -5,6 +5,8 @@
 #include "Shared/SaveStateManager.h"
 #include "Shared/NotificationManager.h"
 #include "Shared/RewindManager.h"
+#include "Shared/BaseControlManager.h"
+#include "Shared/Interfaces/IConsole.h"
 
 StepBackManager::StepBackManager(Emulator* emu, IDebugger* debugger)
 {
@@ -34,6 +36,28 @@ void StepBackManager::StepBack(StepBackType type)
 	}
 }
 
+void StepBackManager::LoadCachedState()
+{
+	//Calculate how many (if any) input polls and frames happened between
+	//this instruction and the previous instruction (usually 0). These need to be removed
+	//from the rewind history after the state is loaded, otherwise the history
+	//won't be correct (some blocks will have too many inputs or too many frames in their data)
+	shared_ptr<IConsole> console = _emu->GetConsole();
+	BaseControlManager* controlManager = console->GetControlManager();
+
+	uint32_t prevFrameCount = _emu->GetFrameCount();
+	uint32_t prevPollCounter = controlManager->GetPollCounter();
+
+	_emu->Deserialize(_cache.back().SaveState, SaveStateManager::FileFormatVersion, true, std::nullopt, false);
+	_rewindManager->StopRewinding(true, true);
+
+	uint32_t frameCount = _emu->GetFrameCount();
+	uint32_t pollCounter = controlManager->GetPollCounter();
+	_rewindManager->UndoRecordedProgress(
+		prevFrameCount > frameCount ? prevFrameCount - frameCount : 0,
+		prevPollCounter > pollCounter ? prevPollCounter - pollCounter : 0);
+}
+
 bool StepBackManager::CheckStepBack()
 {
 	if(!_active) {
@@ -50,9 +74,7 @@ bool StepBackManager::CheckStepBack()
 				_cache.pop_back();
 				if(_cache.size()) {
 					//If cache isn't empty, load the last state
-					_emu->Deserialize(_cache.back().SaveState, SaveStateManager::FileFormatVersion, true, std::nullopt, false);
-
-					_emu->GetRewindManager()->StopRewinding(true, true);
+					LoadCachedState();
 					_active = false;
 					_prevClock = clock;
 					return true;
@@ -79,8 +101,7 @@ bool StepBackManager::CheckStepBack()
 	if(clock >= _targetClock) {
 		//If the CPU is back to where it was before step back, check if the cache contains data
 		if(_cache.size() > 0) {
-			_emu->Deserialize(_cache.back().SaveState, SaveStateManager::FileFormatVersion, true, std::nullopt, false);
-			_rewindManager->StopRewinding(true, true);
+			LoadCachedState();
 		} else if(_allowRetry && clock > _prevClock && (clock - _prevClock) > StepBackManager::DefaultClockLimit) {
 			//Cache is empty, this can happen when a single instruction takes more than X clocks (e.g block transfers, dma)
 			//In this case, re-run the step back process again but start recordings state earlier
@@ -91,7 +112,7 @@ bool StepBackManager::CheckStepBack()
 			return false;
 		} else {
 			//Stop rewinding, even if the target was not found
-			_rewindManager->StopRewinding(true);
+			_rewindManager->StopRewinding(true, true);
 		}
 		_active = false;
 		_prevClock = clock;

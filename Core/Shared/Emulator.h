@@ -91,7 +91,7 @@ private:
 	const unique_ptr<SaveStateManager> _saveStateManager;
 	const unique_ptr<CheatManager> _cheatManager;
 	const unique_ptr<MovieManager> _movieManager;
-	const unique_ptr<HistoryViewer> _historyViewer;
+	unique_ptr<HistoryViewer> _historyViewer;
 
 	const shared_ptr<GameServer> _gameServer;
 	const shared_ptr<GameClient> _gameClient;
@@ -167,6 +167,7 @@ public:
 
 	void Initialize(bool enableShortcuts = true);
 
+	HistoryViewer* InitHistoryViewer();
 	void SetAudioVideoInitCallback(std::function<IAudioDevice*(void)> initAudio, std::function<IRenderingDevice*(void)> initVideo);
 
 	void InitVideo();
@@ -233,7 +234,6 @@ public:
 	BatteryManager* GetBatteryManager() { return _batteryManager.get(); }
 	CheatManager* GetCheatManager() { return _cheatManager.get(); }
 	MovieManager* GetMovieManager() { return _movieManager.get(); }
-	HistoryViewer* GetHistoryViewer() { return _historyViewer.get(); }
 	GameServer* GetGameServer() { return _gameServer.get(); }
 	GameClient* GetGameClient() { return _gameClient.get(); }
 	shared_ptr<SystemActionManager> GetSystemActionManager() { return _systemActionManager; }

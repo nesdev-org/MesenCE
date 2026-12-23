@@ -48,10 +48,10 @@ extern "C"
 	DllExport void __stdcall HistoryViewerInitialize(void* windowHandle, void* viewerHandle)
 	{
 		_historyPlayer.reset(new Emulator());
-		_historyPlayer->Initialize();
+		_historyPlayer->Initialize(false);
 		_historyPlayer->GetSettings()->CopySettings(*_emu->GetSettings());
 
-		_historyViewer = _historyPlayer->GetHistoryViewer();
+		_historyViewer = _historyPlayer->InitHistoryViewer();
 		if(!_historyViewer->Initialize(_emu.get())) {
 			HistoryViewerRelease();
 			return;

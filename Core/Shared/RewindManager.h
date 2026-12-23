@@ -46,6 +46,8 @@ private:
 	EmuSettings* _settings = nullptr;
 
 	bool _hasHistory = false;
+	bool _isLastFastForwardFrame = false;
+	bool _ignoreStateLoaded = false;
 
 	deque<RewindData> _history;
 	deque<RewindData> _historyBackup;
@@ -90,6 +92,7 @@ public:
 	bool IsRewinding();
 	bool IsStepBack();
 	void RewindSeconds(uint32_t seconds);
+	void UndoRecordedProgress(uint32_t frameCount, uint32_t pollCount);
 
 	bool HasHistory();
 	deque<RewindData> GetHistory();

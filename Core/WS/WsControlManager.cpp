@@ -145,8 +145,17 @@ void WsControlManager::TriggerKeyIrq()
 
 void WsControlManager::Serialize(Serializer& s)
 {
+	BaseControlManager::Serialize(s);
 	SV(_state.InputSelect);
 	SV(_prevInput);
 	SV(_soundButtonPressed);
 	SV(_needKeyIrq);
+
+	if(!s.IsSaving()) {
+		UpdateControlDevices();
+	}
+
+	for(uint8_t i = 0; i < _controlDevices.size(); i++) {
+		SVI(_controlDevices[i]);
+	}
 }

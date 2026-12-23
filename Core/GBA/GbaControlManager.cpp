@@ -148,6 +148,11 @@ void GbaControlManager::Serialize(Serializer& s)
 	BaseControlManager::Serialize(s);
 	SV(_state.KeyControl);
 	SV(_state.ActiveKeys);
+
+	if(!s.IsSaving()) {
+		UpdateControlDevices();
+	}
+
 	for(uint8_t i = 0; i < _controlDevices.size(); i++) {
 		SVI(_controlDevices[i]);
 	}

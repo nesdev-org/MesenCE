@@ -41,6 +41,8 @@ private:
 	bool _allowRetry = false;
 	uint64_t _stateClockLimit = StepBackManager::DefaultClockLimit;
 
+	void LoadCachedState();
+
 public:
 	StepBackManager(Emulator* emu, IDebugger* debugger);
 
