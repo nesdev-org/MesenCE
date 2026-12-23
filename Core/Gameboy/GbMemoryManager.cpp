@@ -118,6 +118,15 @@ void GbMemoryManager::Map(uint16_t start, uint16_t end, GbMemoryType type, uint3
 	uint32_t size = _gameboy->DebugGetMemorySize((MemoryType)type);
 
 	if(size > 0) {
+		if(type == GbMemoryType::PrgRom) {
+			uint32_t newSize = 1;
+			for(uint32_t i = 1; i < 0x80000000; i *= 2) {
+				if(((size - 1) & i) != 0) {
+					newSize = ((size - 1) & i) * 2;
+				}
+			}
+			size = newSize;
+		}
 		while(offset >= size) {
 			offset -= size;
 		}
