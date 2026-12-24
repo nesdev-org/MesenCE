@@ -85,7 +85,7 @@ protected:
 			addr |= 0x08;
 			addr &= ~0x10;
 		}
-		//TODO: Add an explicit oversized PRG enable/disable flag or warning
+		//TODO: Create a setting to enable/disable oversized PRG
 		uint8_t prgMask = _prgSize > 0x80000 ? 0xFF : 0x3F;
 
 		switch(addr & 0xF038) {
