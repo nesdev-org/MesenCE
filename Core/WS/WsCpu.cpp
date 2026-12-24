@@ -854,6 +854,19 @@ void WsCpu::Undefined()
 	Idle();
 }
 
+void WsCpu::UndefinedF1()
+{
+	// TODOWS: This is observed behaviour; it may be not entirely accurate,
+	// and the number of cycles spent is unknown.
+	_state.Flags.Mode = false;
+	_state.SS = 0xFFFF;
+	_state.SP = 0xFFF6;
+	_state.CS = 0xFFFF;
+	_state.IP = 0x0000;
+	Idle<5>();
+	ClearPrefetch();
+}
+
 void WsCpu::Wait()
 {
 	Idle<10>();
@@ -2222,7 +2235,7 @@ start:
 			_prefix.PrefixCount++;
 			goto afterPrefix;
 			break;
-		case 0xF1: Undefined(); break;
+		case 0xF1: UndefinedF1(); break;
 		case 0xF2:
 			_prefix.Rep = WsRepMode::NotZero;
 			_prefix.PrefixCount++;
