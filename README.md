@@ -19,10 +19,11 @@ The latest stable version is available from the [releases page on GitHub](https:
 
 #### <ins>Notes</ins> ####
 
-* Other builds are also available in the Actions tab:
-  [![Windows](https://github.com/nesdev-org/MesenCE/actions/workflows/build-windows.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-windows.yml?query=branch%3Amaster)
-  [![Linux](https://github.com/nesdev-org/MesenCE/actions/workflows/build-linux.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-linux.yml?query=branch%3Amaster)
-  [![macOS](https://github.com/nesdev-org/MesenCE/actions/workflows/build-macos.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-macos.yml?query=branch%3Amaster)
+* Other builds are also available in the Actions tab:  
+  [![Windows](https://img.shields.io/github/actions/workflow/status/nesdev-org/MesenCE/build-windows.yml?branch=master&label=Windows)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-windows.yml?query=branch%3Amaster)
+  [![Linux](https://img.shields.io/github/actions/workflow/status/nesdev-org/MesenCE/build-linux.yml?branch=master&label=Linux)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-linux.yml?query=branch%3Amaster)
+  [![macOS](https://img.shields.io/github/actions/workflow/status/nesdev-org/MesenCE/build-macos.yml?branch=master&label=macOS)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-macos.yml?query=branch%3Amaster)  
+
 * **macOS**: Builds are self-signed and will require approval via Gatekeeper before they are able to be run.  
 * **SteamOS**: See [SteamOS.md](SteamOS.md)  
 
