@@ -3,6 +3,10 @@
 #include "Debugger/CodeDataLogger.h"
 #include "Debugger/DebugBreakHelper.h"
 #include "Debugger/Disassembler.h"
+#include "Debugger/Debugger.h"
+#include "Shared/Emulator.h"
+#include "Shared/EmuSettings.h"
+#include "Utilities/FolderUtilities.h"
 
 void CdlManager::SetCdlData(MemoryType memType, uint8_t* cdlData, uint32_t length)
 {
@@ -62,6 +66,26 @@ void CdlManager::SaveCdlFile(MemoryType memType, char* cdlFile)
 	CodeDataLogger* cdl = GetCodeDataLogger(memType);
 	if(cdl) {
 		cdl->SaveCdlFile(cdlFile);
+	}
+}
+
+void CdlManager::LoadCdlFiles()
+{
+	bool autoResetCdl = _debugger->GetEmulator()->GetSettings()->GetDebugConfig().AutoResetCdl;
+	for(CodeDataLogger* cdl : _codeDataLoggers) {
+		if(cdl && !cdl->GetCdlFile().empty()) {
+			cdl->LoadCdlFile(cdl->GetCdlFile(), autoResetCdl);
+		}
+	}
+}
+
+void CdlManager::SaveCdlFiles()
+{
+	for(CodeDataLogger* cdl : _codeDataLoggers) {
+		if(cdl && !cdl->GetCdlFile().empty()) {
+			FolderUtilities::CreateFolder(FolderUtilities::GetFolderName(cdl->GetCdlFile()));
+			cdl->SaveCdlFile(cdl->GetCdlFile());
+		}
 	}
 }
 

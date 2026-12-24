@@ -47,9 +47,7 @@ GbaDebugger::GbaDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 
 	_settings = debugger->GetEmulator()->GetSettings();
 
-	_codeDataLogger.reset(new GbaCodeDataLogger(debugger, MemoryType::GbaPrgRom, _emu->GetMemory(MemoryType::GbaPrgRom).Size, CpuType::Gba, _emu->GetCrc32()));
-	_cdlFile = _codeDataLogger->GetCdlFilePath(_emu->GetRomInfo().RomFile.GetFileName());
-	_codeDataLogger->LoadCdlFile(_cdlFile, _settings->GetDebugConfig().AutoResetCdl);
+	_codeDataLogger.reset(new GbaCodeDataLogger(debugger, MemoryType::GbaPrgRom, _emu->GetMemory(MemoryType::GbaPrgRom).Size, CpuType::Gba, _emu->GetCrc32(), _emu->GetRomInfo().RomFile.GetFileName()));
 
 	_traceLogger.reset(new GbaTraceLogger(debugger, this, _ppu));
 	_ppuTools.reset(new GbaPpuTools(debugger, debugger->GetEmulator()));
@@ -67,7 +65,6 @@ GbaDebugger::GbaDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 
 GbaDebugger::~GbaDebugger()
 {
-	_codeDataLogger->SaveCdlFile(_cdlFile);
 }
 
 void GbaDebugger::OnBeforeBreak(CpuType cpuType)

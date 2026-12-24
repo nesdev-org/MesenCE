@@ -71,7 +71,7 @@ protected:
 	void SaveBattery() override
 	{
 		if(HasBattery() && _saveRamSize > 0) {
-			_emu->GetBatteryManager()->LoadBattery(".sav", _saveRam, _saveRamSize);
+			_emu->GetBatteryManager()->SaveBattery(".sav", _saveRam, _saveRamSize);
 		}
 
 		if(_hasChrBattery && _saveChrRamSize > 0) {

@@ -46,9 +46,7 @@ SmsDebugger::SmsDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 
 	_settings = debugger->GetEmulator()->GetSettings();
 
-	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::SmsPrgRom, _emu->GetMemory(MemoryType::SmsPrgRom).Size, CpuType::Sms, _emu->GetCrc32()));
-	_cdlFile = _codeDataLogger->GetCdlFilePath(_emu->GetRomInfo().RomFile.GetFileName());
-	_codeDataLogger->LoadCdlFile(_cdlFile, _settings->GetDebugConfig().AutoResetCdl);
+	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::SmsPrgRom, _emu->GetMemory(MemoryType::SmsPrgRom).Size, CpuType::Sms, _emu->GetCrc32(), _emu->GetRomInfo().RomFile.GetFileName()));
 
 	_traceLogger.reset(new SmsTraceLogger(debugger, this, _vdp));
 	_ppuTools.reset(new SmsVdpTools(debugger, debugger->GetEmulator(), _console));
@@ -66,7 +64,6 @@ SmsDebugger::SmsDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 
 SmsDebugger::~SmsDebugger()
 {
-	_codeDataLogger->SaveCdlFile(_cdlFile);
 }
 
 void SmsDebugger::OnBeforeBreak(CpuType cpuType)

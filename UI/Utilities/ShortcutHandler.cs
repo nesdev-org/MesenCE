@@ -103,7 +103,7 @@ namespace Mesen.Utilities
 				case EmulatorShortcut.SaveStateToFile: SaveStateToFile(); break;
 
 				case EmulatorShortcut.LoadLastSession:
-					string filename = Path.Combine(ConfigManager.RecentGamesFolder, MainWindowModel.RomInfo.GetRomName() + ".rgd");
+					string filename = FolderHelper.GetRecentGamePath(MainWindowModel.RomInfo);
 					LoadRomHelper.LoadRecentGame(filename, true);
 					break;
 

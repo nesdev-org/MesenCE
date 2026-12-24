@@ -4,19 +4,33 @@
 #include "Utilities/FolderUtilities.h"
 #include "Utilities/StringUtilities.h"
 
-void BatteryManager::Initialize(string romName, bool setBatteryFlag)
+void BatteryManager::Initialize(string romName, string folder, bool setBatteryFlag)
 {
 	_romName = romName;
+	_folder = folder;
 	_hasBattery = setBatteryFlag;
 }
 
 string BatteryManager::GetBasePath(string& extension)
 {
-	if(StringUtilities::StartsWith(extension, ".")) {
-		return FolderUtilities::CombinePath(FolderUtilities::GetSaveFolder(), _romName + extension);
-	} else {
-		return FolderUtilities::CombinePath(FolderUtilities::GetSaveFolder(), extension);
+	string saveFolder = FolderUtilities::GetSaveFolder();
+	string filename = StringUtilities::StartsWith(extension, ".") ? (_romName + extension) : extension;
+	string oldPath = FolderUtilities::CombinePath(saveFolder, filename);
+	if(FolderUtilities::HasSaveFolderOverride()) {
+		//Don't use subfolders if the user set a customized folder.
+		//This folder could potentially be shared with other emulators.
+		return oldPath;
 	}
+
+	string path = FolderUtilities::CombinePath(FolderUtilities::CombinePath(saveFolder, _folder), filename);
+	if(!((VirtualFile)path).IsValid() && ((VirtualFile)oldPath).IsValid()) {
+		if(!FolderUtilities::RenamePath(oldPath, path)) {
+			//Couldn't move the file, keep using the old path
+			return oldPath;
+		}
+	}
+
+	return path;
 }
 
 void BatteryManager::SetBatteryProvider(shared_ptr<IBatteryProvider> provider)
@@ -37,7 +51,9 @@ void BatteryManager::SaveBattery(string extension, uint8_t* data, uint32_t lengt
 	}
 
 	_hasBattery = true;
-	ofstream out(GetBasePath(extension), ios::binary);
+	string path = GetBasePath(extension);
+	FolderUtilities::CreateFolder(FolderUtilities::GetFolderName(path));
+	ofstream out(path, ios::binary);
 	if(out) {
 		out.write((char*)data, length);
 	}

@@ -21,6 +21,7 @@ namespace Mesen.Config
 
 		public string Version { get; set; } = "2.2.1";
 		public int ConfigUpgrade { get; set; } = 0;
+		public bool DataMigrated { get; set; } = false;
 		public bool EnableTestMode { get; set; } = false;
 
 		[ObservableProperty] public partial VideoConfig Video { get; set; } = new();
@@ -107,6 +108,29 @@ namespace Mesen.Config
 				Debug.Fonts.ScriptWindowFont = GetDefaultMonospaceFont();
 				Debug.Fonts.OtherMonoFont = GetDefaultMonospaceFont(true);
 				Debug.Fonts.ApplyConfig();
+			}
+		}
+
+		public void MigrateData()
+		{
+			if(DataMigrated) {
+				return;
+			}
+
+			using(DataMigrationHelper.AcquireLock()) {
+				if(DataMigrationHelper.IsMigrationDone(ConfigManager.ConfigFile)) {
+					DataMigrated = true;
+					return;
+				}
+
+				try {
+					DataMigrationHelper.MoveData();
+				} catch(Exception ex) {
+					EmuApi.WriteLogEntry("[Error] Upgrade failed to move data to console-specific folders: " + ex.Message);
+				}
+
+				DataMigrated = true;
+				Serialize(ConfigManager.ConfigFile);
 			}
 		}
 

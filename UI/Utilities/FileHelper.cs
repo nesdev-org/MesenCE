@@ -23,6 +23,10 @@ namespace Mesen.Utilities
 		public static bool WriteAllText(string filepath, string content, Encoding encoding)
 		{
 			return AttemptOperation(() => {
+				string? folder = Path.GetDirectoryName(filepath);
+				if(!string.IsNullOrEmpty(folder)) {
+					Directory.CreateDirectory(folder);
+				}
 				File.WriteAllText(filepath, content, encoding);
 				return true;
 			});

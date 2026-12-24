@@ -502,11 +502,6 @@ uint32_t BaseMapper::GetChrRomPageCount()
 	return pageSize ? (_chrRomSize / pageSize) : 0;
 }
 
-string BaseMapper::GetBatteryFilename()
-{
-	return FolderUtilities::CombinePath(FolderUtilities::GetSaveFolder(), FolderUtilities::GetFilename(_romInfo.RomName, false) + ".sav");
-}
-
 void BaseMapper::InitializeChrRam(int32_t chrRamSize)
 {
 	uint32_t defaultRamSize = GetChrRamSize() ? GetChrRamSize() : 0x2000;
@@ -621,8 +616,6 @@ void BaseMapper::Initialize(NesConsole* console, RomData& romData)
 
 	_romInfo = romData.Info;
 	_internalRamMask = GetInternalRamSize() - 1;
-
-	_batteryFilename = GetBatteryFilename();
 
 	if(romData.SaveRamSize == -1) {
 		_saveRamSize = HasBattery() ? GetSaveRamSize() : 0;

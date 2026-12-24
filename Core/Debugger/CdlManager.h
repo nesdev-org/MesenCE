@@ -27,6 +27,8 @@ public:
 	void ResetCdl(MemoryType memType);
 	void LoadCdlFile(MemoryType memType, char* cdlFile);
 	void SaveCdlFile(MemoryType memType, char* cdlFile);
+	void LoadCdlFiles();
+	void SaveCdlFiles();
 	void RegisterCdl(MemoryType memType, CodeDataLogger* cdl);
 
 	void RefreshCodeCache(bool resetPrgCache = true);

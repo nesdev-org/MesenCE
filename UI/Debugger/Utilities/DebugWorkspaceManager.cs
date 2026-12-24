@@ -57,7 +57,7 @@ namespace Mesen.Debugger.Utilities
 			}
 
 			_romInfo = EmuApi.GetRomInfo();
-			_path = Path.Combine(ConfigManager.DebuggerFolder, _romInfo.GetRomName() + ".json");
+			_path = FolderHelper.GetGameFilePath(ConfigManager.DebuggerFolder, _romInfo, ".json");
 
 			LabelManager.SuspendEvents();
 			_workspace = DebugWorkspace.Load(_path);

@@ -21,7 +21,6 @@ private:
 	unique_ptr<Epsm> _epsm;
 
 	MirroringType _mirroringType = {};
-	string _batteryFilename;
 
 	bool ValidateAddressRange(uint16_t startAddr, uint16_t endAddr);
 
@@ -152,7 +151,6 @@ protected:
 
 	bool HasBattery();
 	virtual void LoadBattery();
-	string GetBatteryFilename();
 
 	uint32_t GetPrgPageCount();
 	uint32_t GetChrRomPageCount();

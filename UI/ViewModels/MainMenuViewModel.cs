@@ -138,7 +138,7 @@ namespace Mesen.ViewModels
 
 				new MainMenuAction(EmulatorShortcut.LoadLastSession) {
 					ActionType = ActionType.LoadLastSession,
-					IsEnabled = () => File.Exists(Path.Combine(ConfigManager.RecentGamesFolder, MainWindow.RomInfo.GetRomName() + ".rgd"))
+					IsEnabled = () => File.Exists(FolderHelper.GetRecentGamePath(MainWindow.RomInfo))
 				},
 
 				new ContextMenuSeparator(),
@@ -192,7 +192,7 @@ namespace Mesen.ViewModels
 			return new MainMenuAction(shortcut) {
 				ActionType = ActionType.Custom,
 				DynamicText = () => {
-					string statePath = Path.Combine(ConfigManager.SaveStateFolder, EmuApi.GetRomInfo().GetRomName() + "_" + slot + "." + FileDialogHelper.MesenSaveStateExt);
+					string statePath = FolderHelper.GetSaveStatePath(EmuApi.GetRomInfo(), slot);
 					string slotName = isAutoSaveSlot ? "Auto" : slot.ToString();
 
 					string header;

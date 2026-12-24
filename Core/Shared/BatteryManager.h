@@ -17,6 +17,7 @@ class BatteryManager
 {
 private:
 	string _romName;
+	string _folder;
 	bool _hasBattery = false;
 
 	std::weak_ptr<IBatteryProvider> _provider;
@@ -25,7 +26,7 @@ private:
 	string GetBasePath(string& extension);
 
 public:
-	void Initialize(string romName, bool setBatteryFlag = false);
+	void Initialize(string romName, string folder, bool setBatteryFlag = false);
 
 	bool HasBattery() { return _hasBattery; }
 

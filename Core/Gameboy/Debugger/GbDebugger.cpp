@@ -50,9 +50,7 @@ GbDebugger::GbDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator())
 
 	_settings = debugger->GetEmulator()->GetSettings();
 
-	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::GbPrgRom, _gameboy->DebugGetMemorySize(MemoryType::GbPrgRom), CpuType::Gameboy, _emu->GetCrc32()));
-	_cdlFile = _codeDataLogger->GetCdlFilePath(_emu->GetRomInfo().RomFile.GetFileName());
-	_codeDataLogger->LoadCdlFile(_cdlFile, _settings->GetDebugConfig().AutoResetCdl);
+	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::GbPrgRom, _gameboy->DebugGetMemorySize(MemoryType::GbPrgRom), CpuType::Gameboy, _emu->GetCrc32(), _emu->GetRomInfo().RomFile.GetFileName()));
 
 	_traceLogger.reset(new GbTraceLogger(debugger, this, _ppu));
 	_ppuTools.reset(new GbPpuTools(debugger, debugger->GetEmulator()));
@@ -70,7 +68,6 @@ GbDebugger::GbDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator())
 
 GbDebugger::~GbDebugger()
 {
-	_codeDataLogger->SaveCdlFile(_cdlFile);
 }
 
 void GbDebugger::OnBeforeBreak(CpuType cpuType)

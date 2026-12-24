@@ -55,10 +55,8 @@ PceDebugger::PceDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 
 	_dummyCpu.reset(new DummyPceCpu(_emu, _memoryManager));
 
-	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::PcePrgRom, _emu->GetMemory(MemoryType::PcePrgRom).Size, CpuType::Pce, _emu->GetCrc32()));
-
-	_cdlFile = _codeDataLogger->GetCdlFilePath(_console->GetRomFormat() == RomFormat::PceCdRom ? "PceCdromBios.cdl" : _emu->GetRomInfo().RomFile.GetFileName());
-	_codeDataLogger->LoadCdlFile(_cdlFile, _settings->GetDebugConfig().AutoResetCdl);
+	string cdlFile = _console->GetRomFormat() == RomFormat::PceCdRom ? "PceCdromBios.pce" : _emu->GetRomInfo().RomFile.GetFileName();
+	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::PcePrgRom, _emu->GetMemory(MemoryType::PcePrgRom).Size, CpuType::Pce, _emu->GetCrc32(), cdlFile));
 
 	_stepBackManager.reset(new StepBackManager(_emu, this));
 	_eventManager.reset(new PceEventManager(debugger, console));
@@ -70,7 +68,6 @@ PceDebugger::PceDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 
 PceDebugger::~PceDebugger()
 {
-	_codeDataLogger->SaveCdlFile(_cdlFile);
 }
 
 void PceDebugger::OnBeforeBreak(CpuType cpuType)

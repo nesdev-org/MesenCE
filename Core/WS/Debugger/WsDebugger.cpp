@@ -46,9 +46,7 @@ WsDebugger::WsDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator())
 
 	_settings = debugger->GetEmulator()->GetSettings();
 
-	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::WsPrgRom, _emu->GetMemory(MemoryType::WsPrgRom).Size, CpuType::Ws, _emu->GetCrc32()));
-	_cdlFile = _codeDataLogger->GetCdlFilePath(_emu->GetRomInfo().RomFile.GetFileName());
-	_codeDataLogger->LoadCdlFile(_cdlFile, _settings->GetDebugConfig().AutoResetCdl);
+	_codeDataLogger.reset(new CodeDataLogger(debugger, MemoryType::WsPrgRom, _emu->GetMemory(MemoryType::WsPrgRom).Size, CpuType::Ws, _emu->GetCrc32(), _emu->GetRomInfo().RomFile.GetFileName()));
 
 	_traceLogger.reset(new WsTraceLogger(debugger, this, _ppu));
 	_ppuTools.reset(new WsPpuTools(debugger, debugger->GetEmulator(), _console));
@@ -67,7 +65,6 @@ WsDebugger::WsDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator())
 
 WsDebugger::~WsDebugger()
 {
-	_codeDataLogger->SaveCdlFile(_cdlFile);
 }
 
 void WsDebugger::Reset()

@@ -9,7 +9,7 @@
 #include "Utilities/VirtualFile.h"
 #include "Utilities/FolderUtilities.h"
 
-CodeDataLogger::CodeDataLogger(Debugger* debugger, MemoryType memType, uint32_t memSize, CpuType cpuType, uint32_t romCrc32)
+CodeDataLogger::CodeDataLogger(Debugger* debugger, MemoryType memType, uint32_t memSize, CpuType cpuType, uint32_t romCrc32, string romName)
 {
 	_memType = memType;
 	_cpuType = cpuType;
@@ -17,6 +17,10 @@ CodeDataLogger::CodeDataLogger(Debugger* debugger, MemoryType memType, uint32_t 
 	_romCrc32 = romCrc32;
 	_cdlData = new uint8_t[memSize];
 	Reset();
+
+	if(!romName.empty()) {
+		_cdlFile = GetCdlFilePath(romName);
+	}
 
 	debugger->GetCdlManager()->RegisterCdl(memType, this);
 }
@@ -95,7 +99,24 @@ bool CodeDataLogger::SaveCdlFile(string cdlFilepath)
 
 string CodeDataLogger::GetCdlFilePath(string romName)
 {
-	return FolderUtilities::CombinePath(FolderUtilities::GetDebuggerFolder(), FolderUtilities::GetFilename(romName, false) + ".cdl");
+	romName = FolderUtilities::GetFilename(romName, true);
+	string ext = FolderUtilities::GetExtension(romName);
+	string baseName = FolderUtilities::GetFilename(romName, false);
+	string oldFilename = baseName + ".cdl";
+	string newFilename = baseName + ext + ".cdl";
+
+	string folder = FolderUtilities::GetDebuggerFolder();
+	string cdlFile = FolderUtilities::CombinePath(folder, FolderUtilities::CombinePath(RomInfo::GetConsoleName(ext), newFilename));
+
+	if(!((VirtualFile)cdlFile).IsValid()) {
+		//Move the old CDL file to its new path/name if found
+		string oldPath = FolderUtilities::CombinePath(folder, oldFilename);
+		if(((VirtualFile)oldPath).IsValid() && !FolderUtilities::RenamePath(oldPath, cdlFile)) {
+			//Couldn't move the file, keep using the old path
+			return oldPath;
+		}
+	}
+	return cdlFile;
 }
 
 CdlStatistics CodeDataLogger::GetStatistics()

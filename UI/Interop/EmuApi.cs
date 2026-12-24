@@ -246,9 +246,14 @@ namespace Mesen.Interop
 			}
 		}
 
-		public string GetRomName()
+		public string GetRomName(bool includeExtension = false)
 		{
-			return Path.GetFileNameWithoutExtension(((ResourcePath)RomPath).FileName);
+			if(includeExtension) {
+				string filename = ((ResourcePath)RomPath).FileName;
+				return Path.GetFileNameWithoutExtension(filename) + Path.GetExtension(filename).ToLowerInvariant();
+			} else {
+				return Path.GetFileNameWithoutExtension(((ResourcePath)RomPath).FileName);
+			}
 		}
 	}
 

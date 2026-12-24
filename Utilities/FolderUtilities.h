@@ -22,6 +22,7 @@ public:
 	static void AddKnownGameFolder(string gameFolder);
 	static vector<string> GetKnownGameFolders();
 
+	static bool HasSaveFolderOverride();
 	static string GetSaveFolder();
 	static string GetFirmwareFolder();
 	static string GetSaveStateFolder();
@@ -40,4 +41,6 @@ public:
 	static void CreateFolder(string folder);
 
 	static string CombinePath(string folder, string filename);
+
+	static bool RenamePath(string src, string dst);
 };

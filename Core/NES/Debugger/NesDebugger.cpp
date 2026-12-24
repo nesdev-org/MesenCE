@@ -56,20 +56,18 @@ NesDebugger::NesDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 	_dummyCpu.reset(new DummyNesCpu(_console));
 
 	if(_emu->GetMemory(MemoryType::NesChrRom).Size > 0) {
-		_chrRomCdl.reset(new CodeDataLogger(debugger, MemoryType::NesChrRom, _emu->GetMemory(MemoryType::NesChrRom).Size, CpuType::Nes, 0));
+		_chrRomCdl.reset(new CodeDataLogger(debugger, MemoryType::NesChrRom, _emu->GetMemory(MemoryType::NesChrRom).Size, CpuType::Nes, 0, ""));
 	}
 
 	uint32_t crc32 = CRC32::GetCRC((uint8_t*)_emu->GetMemory(MemoryType::NesPrgRom).Memory, _emu->GetMemory(MemoryType::NesPrgRom).Size);
-	_codeDataLogger.reset(new NesCodeDataLogger(debugger, MemoryType::NesPrgRom, _emu->GetMemory(MemoryType::NesPrgRom).Size, CpuType::Nes, crc32, _chrRomCdl.get()));
 
 	string cdlFile;
 	switch(_console->GetRomFormat()) {
-		case RomFormat::Fds: cdlFile = "FdsFirmware.cdl"; break;
-		case RomFormat::StudyBox: cdlFile = "StudyBoxFirmware.cdl"; break;
+		case RomFormat::Fds: cdlFile = "FdsFirmware.fds"; break;
+		case RomFormat::StudyBox: cdlFile = "StudyBoxFirmware.studybox"; break;
 		default: cdlFile = _emu->GetRomInfo().RomFile.GetFileName(); break;
 	}
-	_cdlFile = _codeDataLogger->GetCdlFilePath(cdlFile);
-	_codeDataLogger->LoadCdlFile(_cdlFile, _settings->GetDebugConfig().AutoResetCdl);
+	_codeDataLogger.reset(new NesCodeDataLogger(debugger, MemoryType::NesPrgRom, _emu->GetMemory(MemoryType::NesPrgRom).Size, CpuType::Nes, crc32, cdlFile, _chrRomCdl.get()));
 
 	_ppuTools.reset(new NesPpuTools(debugger, debugger->GetEmulator(), console));
 
@@ -83,7 +81,6 @@ NesDebugger::NesDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator()
 
 NesDebugger::~NesDebugger()
 {
-	_codeDataLogger->SaveCdlFile(_cdlFile);
 }
 
 void NesDebugger::OnBeforeBreak(CpuType cpuType)

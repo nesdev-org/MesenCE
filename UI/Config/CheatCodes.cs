@@ -1,7 +1,7 @@
-﻿using Mesen.Interop;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Mesen.Interop;
 using Mesen.Utilities;
 using Mesen.ViewModels;
-using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +12,7 @@ namespace Mesen.Config
 {
 	public class CheatCodes
 	{
-		private static string FilePath { get { return Path.Combine(ConfigManager.CheatFolder, EmuApi.GetRomInfo().GetRomName() + ".json"); } }
+		private static string FilePath { get { return FolderHelper.GetGameFilePath(ConfigManager.CheatFolder, EmuApi.GetRomInfo(), ".json"); } }
 
 		public List<CheatCode> Cheats { get; set; } = new List<CheatCode>();
 
