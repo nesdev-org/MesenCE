@@ -10,18 +10,20 @@ The latest stable version is available from the [releases page on GitHub](https:
 
 ## Development Builds
 
-[![Mesen](https://github.com/nesdev-org/MesenCE/actions/workflows/build.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build.yml?query=branch%3Amaster)
+[![Mesen (Windows)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-windows.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-windows.yml?query=branch%3Amaster)
+[![Mesen (Linux)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-linux.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-linux.yml?query=branch%3Amaster)
+[![Mesen (macOS)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-macos.yml/badge.svg)](https://github.com/nesdev-org/MesenCE/actions/workflows/build-macos.yml?query=branch%3Amaster)
 
-* [Windows](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28Windows%20-%20net10.0%20-%20AoT%29.zip)
+* [Windows](https://nightly.link/nesdev-org/MesenCE/workflows/build-windows/master/Mesen%20%28Windows%20-%20net10.0%20-%20AoT%29.zip)
   * Windows 7 or higher is required. Windows 7 users must use SP1 and have all updates installed.
-* [Linux x64](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28Linux%20-%20ubuntu-22.04%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-* [Linux ARM64](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28Linux%20-%20ubuntu-22.04-arm%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-* [macOS - Intel](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28macOS%20-%20macos-15-intel%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-* [macOS - Apple Silicon](https://nightly.link/nesdev-org/MesenCE/workflows/build/master/Mesen%20%28macOS%20-%20macos-15%20-%20clang_aot%29.zip)  (requires **SDL2**)  
+* [Linux x64](https://nightly.link/nesdev-org/MesenCE/workflows/build-linux/master/Mesen%20%28Linux%20-%20ubuntu-22.04%20-%20clang_aot%29.zip)  (requires **SDL2**)  
+* [Linux ARM64](https://nightly.link/nesdev-org/MesenCE/workflows/build-linux/master/Mesen%20%28Linux%20-%20ubuntu-22.04-arm%20-%20clang_aot%29.zip)  (requires **SDL2**)  
+* [macOS - Intel](https://nightly.link/nesdev-org/MesenCE/workflows/build-macos/master/Mesen%20%28macOS%20-%20macos-15-intel%20-%20clang_aot%29.zip)  (requires **SDL2**)  
+* [macOS - Apple Silicon](https://nightly.link/nesdev-org/MesenCE/workflows/build-macos/master/Mesen%20%28macOS%20-%20macos-15%20-%20clang_aot%29.zip)  (requires **SDL2**)  
 
 #### <ins>Notes</ins> ####
 
-* Other builds are also available in the [Actions](https://github.com/nesdev-org/MesenCE/actions/workflows/build.yml?query=branch%3Amaster) tab.
+* Other builds are also available in the Actions tab: [Windows](https://github.com/nesdev-org/MesenCE/actions/workflows/build-windows.yml?query=branch%3Amaster), [Linux](https://github.com/nesdev-org/MesenCE/actions/workflows/build-linux.yml?query=branch%3Amaster), [macOS](https://github.com/nesdev-org/MesenCE/actions/workflows/build-macos.yml?query=branch%3Amaster).
 * **macOS**: Builds are self-signed and will require approval via Gatekeeper before they are able to be run.  
 * **SteamOS**: See [SteamOS.md](SteamOS.md)  
 
