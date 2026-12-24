@@ -1,0 +1,79 @@
+name: macOS build
+
+on: [push, pull_request, workflow_dispatch]
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  macos:
+    if: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}
+    strategy:
+      matrix:
+        compiler: [clang_aot]
+        platform: [
+          {os: macos-15-intel, arch: x64},
+          {os: macos-15, arch: arm64}
+        ]
+        include:
+          - compiler: clang_aot
+            make_flags: "USE_AOT=true"
+      fail-fast: false
+    runs-on: ${{ matrix.platform.os }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install .NET Core
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.x
+
+      - name: Write commit SHA1 to file
+        uses: ./.github/actions/build-sha1-action
+
+      - name: Build Mesen
+        run: |
+          ${{ matrix.make_flags }} make -j$(sysctl -n hw.logicalcpu)
+
+      - name: Sign binary
+        if: github.event_name != 'pull_request'
+        env:
+          APP_NAME: bin/osx-${{ matrix.platform.arch }}/Release/osx-${{ matrix.platform.arch }}/publish/Mesen.app
+          CERT_DATA: ${{ secrets.MACOS_CERTIFICATE }}
+          CERT_PASS: ${{ secrets.MACOS_CERTIFICATE_PWD }}
+          ENTITLEMENTS: UI/Mesen.entitlements
+          SIGNING_IDENTITY: Mesen
+        run: |
+          # Export certs
+          echo "$CERT_DATA" | base64 --decode > /tmp/certs.p12
+          # Create keychain
+          security create-keychain -p actions macos-build.keychain
+          security default-keychain -s macos-build.keychain
+          security unlock-keychain -p actions macos-build.keychain
+          security set-keychain-settings -t 3600 -u macos-build.keychain
+          # Import certs to keychain
+          security import /tmp/certs.p12 -k ~/Library/Keychains/macos-build.keychain -P "$CERT_PASS" -T /usr/bin/codesign -T /usr/bin/productsign
+          # Key signing
+          security set-key-partition-list -S apple-tool:,apple: -s -k actions macos-build.keychain
+          # print identities
+          security find-identity -v macos-build.keychain
+
+          echo "[INFO] Signing app file"
+          codesign --force --deep --timestamp --keychain macos-build.keychain --options=runtime --entitlements "$ENTITLEMENTS" --sign "$SIGNING_IDENTITY" "$APP_NAME"
+
+      - name: Zip Mesen.app
+        if: github.event_name != 'pull_request'
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent bin/osx-${{ matrix.platform.arch }}/Release/osx-${{ matrix.platform.arch }}/publish/Mesen.app bin/osx-${{ matrix.platform.arch }}/Release/Mesen.app.zip
+
+      - name: Upload Mesen
+        uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: Mesen (macOS - ${{ matrix.platform.os }} - ${{ matrix.compiler }})
+          path: bin/osx-${{ matrix.platform.arch }}/Release/Mesen.app.zip
