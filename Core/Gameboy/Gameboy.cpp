@@ -443,9 +443,17 @@ LoadRomResult Gameboy::LoadRom(VirtualFile& romFile)
 		GbxFooter gbxFooter = {};
 		gbxFooter.Init(romData);
 
-		if((romData.size() & 0x3FFF) != 0) {
-			//Pad to multiple of 16kb
-			romData.insert(romData.end(), 0x4000 - (romData.size() & 0x3FFF), 0);
+		size_t orgSize = romData.size();
+		if(romData.size() < 0x4000) {
+			//Pad if below 16kb
+			romData.insert(romData.end(), 0x4000 - romData.size(), 0);
+		}
+
+		uint32_t power = (uint32_t)std::log2(romData.size());
+		if(romData.size() > ((uint64_t)1 << power)) {
+			//If size isn't a power of 2, pad the end of the ROM to the next power of 2
+			uint32_t newSize = 1 << (power + 1);
+			romData.insert(romData.end(), newSize - romData.size(), 0);
 		}
 
 		GameboyHeader header = GetHeader(romData.data(), (uint32_t)romData.size());
@@ -467,7 +475,12 @@ LoadRomResult Gameboy::LoadRom(VirtualFile& romFile)
 		if(header.SgbFlag == 0x03) {
 			MessageManager::Log("Supports: Super Game Boy");
 		}
-		MessageManager::Log("File size: " + std::to_string(romData.size() / 1024) + " KB");
+
+		string sizeLog = "ROM size: " + std::to_string(romData.size() / 1024) + " KB";
+		if(orgSize != romData.size()) {
+			sizeLog += " (File size: " + std::to_string(orgSize / 1024) + " KB)";
+		}
+		MessageManager::Log(sizeLog);
 
 		if(header.GetCartRamSize() > 0) {
 			string sizeString = header.GetCartRamSize() > 1024 ? std::to_string(header.GetCartRamSize() / 1024) + " KB" : std::to_string(header.GetCartRamSize()) + " bytes";
