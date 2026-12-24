@@ -254,6 +254,8 @@ private:
 	template<typename T> void CMPS();
 	template<typename T> void SCAS();
 
+	void UndefinedF1();
+
 	void Undefined();
 	void Wait();
 	void Halt();
