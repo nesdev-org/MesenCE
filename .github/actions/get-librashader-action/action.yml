@@ -18,8 +18,20 @@ runs:
         $zipPath = "librashader.zip"
         $extractDir = "librashader"
 
-        Invoke-WebRequest -Uri "https://nightly.link/SourMesen/librashader/workflows/build/Mesen/${{ inputs.url }}" -OutFile $zipPath -MaximumRedirection 10
-        Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+        $maxAttempts = 5
+        for ($attempt = 0; $attempt -lt $maxAttempts; $attempt++) {
+            try {
+                Invoke-WebRequest -Uri "https://nightly.link/SourMesen/librashader/workflows/build/Mesen/${{ inputs.url }}" -OutFile $zipPath -MaximumRedirection 10
+                Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+                break
+            } catch {
+                if ($attempt -eq $maxAttempts - 1) {
+                    throw
+                }
+                Write-Host "Download failed: $($_.Exception.GetBaseException().Message) Retrying in 10 seconds..."
+                Start-Sleep -Seconds 10
+            }
+        }
 
         $targetFile = Get-ChildItem -Path $extractDir -File -Filter "${{ inputs.file }}" | Select-Object -First 1
 

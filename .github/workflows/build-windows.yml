@@ -1,4 +1,4 @@
-name: Build Mesen (Windows)
+name: Windows build
 
 on: [push, pull_request, workflow_dispatch]
 
