@@ -29,7 +29,7 @@ extern "C"
 	DllExport uint64_t __stdcall RunTest(char* filename, uint32_t address, MemoryType memType)
 	{
 		unique_ptr<Emulator> emu(new Emulator());
-		emu->Initialize();
+		emu->Initialize(false);
 		emu->GetSettings()->SetFlag(EmulationFlags::TestMode);
 		emu->GetSettings()->GetGameboyConfig().Model = GameboyModel::Gameboy;
 		emu->GetSettings()->GetGameboyConfig().RamPowerOnState = RamState::AllZeros;

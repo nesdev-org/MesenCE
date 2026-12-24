@@ -46,6 +46,7 @@ void RewindManager::ClearBuffer()
 	_history.clear();
 	_historyBackup.clear();
 	_framesToFastForward = 0;
+	_isLastFastForwardFrame = false;
 	_videoHistory.clear();
 	_videoHistoryBuilder.clear();
 	_audioHistory.clear();
@@ -96,7 +97,7 @@ void RewindManager::ProcessNotification(ConsoleNotificationType type, void* para
 			ClearBuffer();
 		}
 	} else if(type == ConsoleNotificationType::StateLoaded) {
-		if(_rewindState == RewindState::Stopped) {
+		if(_rewindState == RewindState::Stopped && !_ignoreStateLoaded) {
 			//A save state was loaded by the user, mark as the end of the current "segment" (for history viewer)
 			_currentHistory.EndOfSegment = true;
 			AddHistoryBlock();
@@ -141,6 +142,9 @@ void RewindManager::AddHistoryBlock()
 
 		if(_currentHistory.FrameCount > 0) {
 			_history.push_back(_currentHistory);
+		} else if(_currentHistory.EndOfSegment && !_history.empty()) {
+			//The current block is empty and gets discarded, keep its end of segment marker on the previous block
+			_history.back().EndOfSegment = true;
 		}
 		_currentHistory = RewindData();
 		_currentHistory.SaveState(_emu, _history);
@@ -259,21 +263,21 @@ void RewindManager::Stop()
 			return;
 		}
 
-		if(_rewindState == RewindState::Started) {
+		if(_rewindState == RewindState::Started && _historyBackup.size() > 1) {
 			//Move back to the save state containing the frame currently shown on the screen
-			if(_historyBackup.size() > 1) {
-				_framesToFastForward = (uint32_t)_videoHistory.size() + _historyBackup.front().FrameCount;
-				do {
-					_history.push_back(_historyBackup.front());
-					_framesToFastForward -= _historyBackup.front().FrameCount;
-					_historyBackup.pop_front();
+			uint32_t offset = (uint32_t)_videoHistory.size() + (_currentHistory.FrameCount > 0 ? (uint32_t)_historyBackup.front().FrameCount : 0);
 
-					_currentHistory = _historyBackup.front();
-				} while(_framesToFastForward > RewindManager::BufferSize && _historyBackup.size() > 1);
+			while(offset >= (uint32_t)_historyBackup.front().FrameCount && _historyBackup.size() > 1) {
+				_history.push_back(_historyBackup.front());
+				offset -= _historyBackup.front().FrameCount;
+				_historyBackup.pop_front();
 			}
+
+			_currentHistory = _historyBackup.front();
+			_framesToFastForward = std::min(offset, (uint32_t)_currentHistory.FrameCount);
 		} else {
 			//We started rewinding, but didn't actually visually rewind anything yet
-			//Move back to the save state containing the frame currently shown on the screen
+			//Move back to the point where rewind started.
 			while(_historyBackup.size() > 1) {
 				_history.push_back(_historyBackup.front());
 				_historyBackup.pop_front();
@@ -282,12 +286,18 @@ void RewindManager::Stop()
 			_framesToFastForward = _historyBackup.front().FrameCount;
 		}
 
+		//This is now the end of the rewind history, shouldn't count as the end of a segment anymore, even if it did before.
+		_currentHistory.EndOfSegment = false;
+
 		_currentHistory.LoadState(_emu, _history);
+		_isLastFastForwardFrame = _framesToFastForward == 1;
 		if(_framesToFastForward > 0) {
 			_rewindState = RewindState::Stopping;
 			_currentHistory.FrameCount = 0;
 			_settings->SetFlag(EmulationFlags::MaximumSpeed);
 		} else {
+			//Stop rewinding at the start of this block, and clear any remaining frames/inputs from its data
+			_currentHistory.ResetToStart();
 			_rewindState = RewindState::Stopped;
 			_historyBackup.clear();
 			_settings->ClearFlag(EmulationFlags::MaximumSpeed);
@@ -317,21 +327,31 @@ void RewindManager::ProcessEndOfFrame()
 				_currentHistory = _historyBackup.front();
 			}
 		}
+
+		if(_rewindState == RewindState::Starting && _videoHistory.size() >= RewindManager::BufferSize) {
+			//Start playing the rewinded video/audio
+			_rewindState = RewindState::Started;
+			_settings->ClearFlag(EmulationFlags::MaximumSpeed);
+		}
 	} else if(_currentHistory.FrameCount >= RewindManager::BufferSize) {
 		AddHistoryBlock();
 	}
+
+	_isLastFastForwardFrame = _rewindState == RewindState::Stopping && _framesToFastForward == 1;
 }
 
 void RewindManager::ProcessFrame(RenderedFrame& frame, bool forRewind)
 {
-	if(_rewindState == RewindState::Starting || _rewindState == RewindState::Started) {
-		if(!forRewind) {
-			//Ignore any frames that occur between start of rewind process & first rewinded frame completed
-			//These are caused by the fact that VideoDecoder is asynchronous - a previous (extra) frame can end up
-			//in the rewind queue, which causes display glitches
-			return;
-		}
+	if(!forRewind) {
+		//Ignore any frames that occur between start of rewind process & first rewinded frame completed
+		//These are caused by the fact that VideoDecoder is asynchronous - a previous (extra) frame can end up
+		//in the rewind queue, which causes display glitches.
+		//Display them normally whether rewind is active or not, but don't add them to the queue
+		_emu->GetVideoRenderer()->UpdateFrame(frame);
+		return;
+	}
 
+	if(_rewindState == RewindState::Starting || _rewindState == RewindState::Started) {
 		VideoFrame newFrame;
 		newFrame.Data = vector<uint32_t>((uint32_t*)frame.FrameBuffer, (uint32_t*)frame.FrameBuffer + frame.Width * frame.Height);
 		newFrame.Width = frame.Width;
@@ -348,9 +368,7 @@ void RewindManager::ProcessFrame(RenderedFrame& frame, bool forRewind)
 			_videoHistoryBuilder.clear();
 		}
 
-		if(_rewindState == RewindState::Started || _videoHistory.size() >= RewindManager::BufferSize) {
-			_rewindState = RewindState::Started;
-			_settings->ClearFlag(EmulationFlags::MaximumSpeed);
+		if(_rewindState == RewindState::Started) {
 			if(!_videoHistory.empty()) {
 				VideoFrame& frameData = _videoHistory.back();
 				RenderedFrame oldFrame(frameData.Data.data(), frameData.Width, frameData.Height, frameData.Scale, frameData.FrameNumber, frameData.InputData);
@@ -381,19 +399,31 @@ bool RewindManager::ProcessAudio(int16_t* soundBuffer, uint32_t sampleCount)
 	if(_rewindState == RewindState::Starting || _rewindState == RewindState::Started) {
 		_audioHistoryBuilder.insert(_audioHistoryBuilder.end(), soundBuffer, soundBuffer + sampleCount * 2);
 
-		if(_rewindState == RewindState::Started && _audioHistory.size() > sampleCount * 2) {
-			for(uint32_t i = 0; i < sampleCount * 2; i++) {
+		if(_rewindState == RewindState::Started) {
+			uint32_t i = 0;
+			for(; i < sampleCount * 2 && _audioHistory.size() >= 2; i += 2) {
+				//back() reads the samples in RLRL order, but they need to be written back in LRLR order
+				soundBuffer[i + 1] = _audioHistory.back();
+				_audioHistory.pop_back();
 				soundBuffer[i] = _audioHistory.back();
 				_audioHistory.pop_back();
 			}
+
+			//If there aren't enough samples ready in _audioHistory, fill the rest with silence
+			std::fill(soundBuffer + i, soundBuffer + sampleCount * 2, (int16_t)0);
 
 			return true;
 		} else {
 			//Mute while we prepare to rewind
 			return false;
 		}
-	} else if(_rewindState == RewindState::Stopping || _rewindState == RewindState::Debugging) {
-		//Mute while we resync
+	} else if(_rewindState == RewindState::Stopping) {
+		//Mute while we resync, except during the last frame of the resync process
+		//The last frame is displayed, so its audio must be output too to avoid
+		//audio/video sync issues in AVI recordings.
+		return _isLastFastForwardFrame;
+	} else if(_rewindState == RewindState::Debugging) {
+		//Mute while stepping back
 		return false;
 	} else {
 		return true;
@@ -453,7 +483,7 @@ bool RewindManager::IsStepBack()
 void RewindManager::RewindSeconds(uint32_t seconds)
 {
 	if(_rewindState == RewindState::Stopped) {
-		uint32_t removeCount = (seconds * 60 / RewindManager::BufferSize) + 1;
+		uint32_t removeCount = (seconds * _emu->GetFps() / RewindManager::BufferSize) + 1;
 		auto lock = _emu->AcquireLock();
 
 		for(uint32_t i = 0; i < removeCount; i++) {
@@ -464,7 +494,47 @@ void RewindManager::RewindSeconds(uint32_t seconds)
 				break;
 			}
 		}
+
+		_currentHistory.ResetToStart();
+
+		_ignoreStateLoaded = true;
 		_currentHistory.LoadState(_emu, _history);
+		_ignoreStateLoaded = false;
+	}
+}
+
+void RewindManager::UndoRecordedProgress(uint32_t frameCount, uint32_t pollCount)
+{
+	//Remove the specified number of frames & input data from the rewind history
+	//This is used by step back to avoid breaking the rewind history's state when
+	//loading a state from the step back cache.
+	auto getInputCount = [this]() {
+		size_t inputCount = 0;
+		for(int i = 0; i < BaseControlDevice::PortCount; i++) {
+			inputCount = std::max(inputCount, _currentHistory.InputLogs[i].size());
+		}
+		return (uint32_t)inputCount;
+	};
+
+	while(frameCount > (uint32_t)_currentHistory.FrameCount || pollCount > getInputCount()) {
+		if(_history.empty() || _history.back().EndOfSegment) {
+			//Can't go any further back, stop here and start a new block
+			_currentHistory.FrameCount = 0;
+			AddHistoryBlock();
+			return;
+		}
+
+		frameCount -= std::min(frameCount, (uint32_t)_currentHistory.FrameCount);
+		pollCount -= std::min(pollCount, getInputCount());
+		_currentHistory = _history.back();
+		_history.pop_back();
+	}
+
+	_currentHistory.FrameCount -= frameCount;
+	for(int i = 0; i < BaseControlDevice::PortCount; i++) {
+		for(uint32_t j = 0; j < pollCount && !_currentHistory.InputLogs[i].empty(); j++) {
+			_currentHistory.InputLogs[i].pop_back();
+		}
 	}
 }
 

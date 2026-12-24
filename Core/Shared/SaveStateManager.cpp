@@ -8,6 +8,7 @@
 #include "Shared/Emulator.h"
 #include "Shared/EmuSettings.h"
 #include "Shared/Movies/MovieManager.h"
+#include "Shared/RewindManager.h"
 #include "Shared/RenderedFrame.h"
 #include "Shared/EventType.h"
 #include "Debugger/Debugger.h"
@@ -166,11 +167,14 @@ bool SaveStateManager::GetVideoData(vector<uint8_t>& out, RenderedFrame& frame, 
 
 bool SaveStateManager::LoadState(istream& stream)
 {
+	MovieManager* movieManager = _emu->GetMovieManager();
 	if(!_emu->IsRunning()) {
 		//Can't load a state if no game is running
 		return false;
 	} else if(_emu->GetGameClient()->Connected()) {
 		MessageManager::DisplayMessage("Netplay", "NetplayNotAllowed");
+		return false;
+	} else if(movieManager->Playing() || movieManager->Recording() || _emu->GetRewindManager()->IsRewinding()) {
 		return false;
 	}
 
@@ -218,10 +222,6 @@ bool SaveStateManager::LoadState(istream& stream)
 		DeserializeResult result = _emu->Deserialize(stream, fileFormatVersion, false, stateConsoleType);
 
 		if(result == DeserializeResult::Success) {
-			//Stop any movie that might have been playing/recording if a state is loaded
-			//(Note: Loading a state is disabled in the UI while a movie is playing/recording)
-			_emu->GetMovieManager()->Stop();
-
 			if(_emu->IsPaused() && !_emu->GetVideoRenderer()->IsRecording()) {
 				//Only send the saved frame if the emulation is paused and no avi recording is in progress
 				//Otherwise the avi recorder will receive an extra frame that has no sound, which will

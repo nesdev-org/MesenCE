@@ -35,6 +35,7 @@ private:
 	deque<RewindData> _history;
 	uint32_t _position = 0;
 	uint32_t _pollCounter = 0;
+	uint32_t _frameCounter = 0;
 
 public:
 	HistoryViewer(Emulator* emu);

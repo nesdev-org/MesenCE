@@ -10,7 +10,7 @@ void RewindData::GetStateData(stringstream& stateData, deque<RewindData>& prevSt
 	CompressionHelper::Decompress(_saveStateData, data);
 
 	if(!IsFullState) {
-		position = (position > 0 ? position : (int32_t)prevStates.size()) - 1;
+		position = (position >= 0 ? position : (int32_t)prevStates.size()) - 1;
 		ProcessXorState(data, prevStates, position);
 	}
 
@@ -42,6 +42,15 @@ void RewindData::ProcessXorState(T& data, deque<RewindData>& prevStates, int32_t
 	}
 }
 
+void RewindData::ResetToStart()
+{
+	FrameCount = 0;
+	for(int i = 0; i < BaseControlDevice::PortCount; i++) {
+		InputLogs[i].clear();
+	}
+	EndOfSegment = false;
+}
+
 void RewindData::LoadState(Emulator* emu, deque<RewindData>& prevStates, int32_t position, bool sendNotification)
 {
 	if(_saveStateData.size() == 0) {
@@ -52,7 +61,7 @@ void RewindData::LoadState(Emulator* emu, deque<RewindData>& prevStates, int32_t
 	CompressionHelper::Decompress(_saveStateData, data);
 
 	if(!IsFullState) {
-		position = (position > 0 ? position : (int32_t)prevStates.size()) - 1;
+		position = (position >= 0 ? position : (int32_t)prevStates.size()) - 1;
 		ProcessXorState(data, prevStates, position);
 	}
 
@@ -70,7 +79,7 @@ void RewindData::SaveState(Emulator* emu, deque<RewindData>& prevStates, int32_t
 
 	string data = state.str();
 
-	position = position > 0 ? position : (int32_t)prevStates.size();
+	position = position >= 0 ? position : (int32_t)prevStates.size();
 
 	if(position > 0 && (position % 30) != 0) {
 		position--;

@@ -170,6 +170,11 @@ void GbControlManager::Serialize(Serializer& s)
 	BaseControlManager::Serialize(s);
 
 	SV(_state.InputSelect);
+
+	if(!s.IsSaving()) {
+		UpdateControlDevices();
+	}
+
 	for(uint8_t i = 0; i < _controlDevices.size(); i++) {
 		SVI(_controlDevices[i]);
 	}

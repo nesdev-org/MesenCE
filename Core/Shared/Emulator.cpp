@@ -59,7 +59,6 @@ Emulator::Emulator()
 	  _saveStateManager(new SaveStateManager(this)),
 	  _cheatManager(new CheatManager(this)),
 	  _movieManager(new MovieManager(this)),
-	  _historyViewer(new HistoryViewer(this)),
 	  _gameServer(new GameServer(this)),
 	  _gameClient(new GameClient(this)),
 	  _rewindManager(new RewindManager(this)),
@@ -92,6 +91,12 @@ void Emulator::Initialize(bool enableShortcuts)
 
 	_videoDecoder->StartThread();
 	_videoRenderer->StartThread();
+}
+
+HistoryViewer* Emulator::InitHistoryViewer()
+{
+	_historyViewer.reset(new HistoryViewer(this));
+	return _historyViewer.get();
 }
 
 void Emulator::SetAudioVideoInitCallback(std::function<IAudioDevice*(void)> initAudio, std::function<IRenderingDevice*(void)> initVideo)
@@ -162,13 +167,24 @@ void Emulator::Run()
 	_lastFrameTimer.Reset();
 
 	while(!_stopFlag) {
-		bool useRunAhead = _settings->GetEmulationConfig().RunAheadFrames > 0 && !_debugger && !_audioPlayerHud && !_rewindManager->IsRewinding() && _settings->GetEmulationSpeed() > 0 && _settings->GetEmulationSpeed() <= 100;
+		bool useRunAhead =
+			_settings->GetEmulationConfig().RunAheadFrames > 0 &&
+			!_debugger &&
+			!_audioPlayerHud &&
+			!_historyViewer &&
+			!_movieManager->Playing() &&
+			!_rewindManager->IsRewinding() &&
+			_settings->GetEmulationSpeed() > 0 &&
+			_settings->GetEmulationSpeed() <= 100;
+
 		if(useRunAhead) {
 			RunFrameWithRunAhead();
 		} else {
 			_console->RunFrame();
 			_rewindManager->ProcessEndOfFrame();
-			_historyViewer->ProcessEndOfFrame();
+			if(_historyViewer) {
+				_historyViewer->ProcessEndOfFrame();
+			}
 			ProcessSystemActions();
 		}
 
@@ -256,16 +272,14 @@ void Emulator::RunFrameWithRunAhead()
 
 	//Run one frame normally (with audio/video output)
 	_console->RunFrame();
-	_rewindManager->ProcessEndOfFrame();
-	_historyViewer->ProcessEndOfFrame();
 
-	bool wasReset = ProcessSystemActions();
-	if(!wasReset) {
-		//Load the state we saved earlier
-		_isRunAheadFrame = true;
-		Deserialize(runAheadState, SaveStateManager::FileFormatVersion, false);
-		_isRunAheadFrame = false;
-	}
+	//Load the state we saved earlier
+	_isRunAheadFrame = true;
+	Deserialize(runAheadState, SaveStateManager::FileFormatVersion, false);
+	_isRunAheadFrame = false;
+
+	_rewindManager->ProcessEndOfFrame();
+	ProcessSystemActions();
 }
 
 void Emulator::OnBeforeSendFrame()
