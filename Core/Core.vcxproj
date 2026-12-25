@@ -158,6 +158,7 @@
     <ClInclude Include="NES\Mappers\Homebrew\Cheapocabra.h" />
     <ClInclude Include="NES\Mappers\Homebrew\FaridSlrom.h" />
     <ClInclude Include="NES\Mappers\Homebrew\FaridUnrom.h" />
+    <ClInclude Include="NES\Mappers\Homebrew\FourMRom.h" />
     <ClInclude Include="NES\Mappers\Homebrew\FlashSST39SF040.h" />
     <ClInclude Include="NES\Mappers\Homebrew\MagicFloor218.h" />
     <ClInclude Include="NES\Mappers\Homebrew\SealieComputing.h" />
