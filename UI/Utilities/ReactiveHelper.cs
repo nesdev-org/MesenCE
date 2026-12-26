@@ -11,22 +11,22 @@ namespace Mesen.Utilities
 {
 	public static class ReactiveHelper
 	{
-		public static IDisposable RegisterObserver<T>(T target, string propertyName, Action action) where T : INotifyPropertyChanged
+		public static IDisposable RegisterObserver<T>(T target, string propertyName, Action action, bool fireImmediately = true) where T : INotifyPropertyChanged
 		{
-			return RegisterObserver([target], [propertyName], action);
+			return RegisterObserver([target], [propertyName], action, fireImmediately);
 		}
 
-		public static IDisposable RegisterObserver<T>(T[] targets, string propertyName, Action action) where T : INotifyPropertyChanged
+		public static IDisposable RegisterObserver<T>(T[] targets, string propertyName, Action action, bool fireImmediately = true) where T : INotifyPropertyChanged
 		{
-			return RegisterObserver(targets, [propertyName], action);
+			return RegisterObserver(targets, [propertyName], action, fireImmediately);
 		}
 
-		public static IDisposable RegisterObserver<T>(T target, string[] properties, Action action) where T : INotifyPropertyChanged
+		public static IDisposable RegisterObserver<T>(T target, string[] properties, Action action, bool fireImmediately = true) where T : INotifyPropertyChanged
 		{
-			return RegisterObserver([target], properties, action);
+			return RegisterObserver([target], properties, action, fireImmediately);
 		}
 
-		public static IDisposable RegisterObserver<T>(T[] targets, string[] properties, Action action) where T : INotifyPropertyChanged
+		public static IDisposable RegisterObserver<T>(T[] targets, string[] properties, Action action, bool fireImmediately = true) where T : INotifyPropertyChanged
 		{
 			HashSet<string> props = new(properties);
 			PropertyChangedEventHandler handler = (s, e) => {
@@ -37,7 +37,10 @@ namespace Mesen.Utilities
 			foreach(T target in targets) {
 				target.PropertyChanged += handler;
 			}
-			action();
+
+			if(fireImmediately) {
+				action();
+			}
 
 			return new DisposableObserver(() => {
 				foreach(INotifyPropertyChanged target in targets) {
@@ -182,14 +185,14 @@ namespace Mesen.Utilities
 			return obj.GetPropertyChangedObservable(prop).Subscribe(new AnonymousObserver<AvaloniaPropertyChangedEventArgs>(action));
 		}
 
-		public static IDisposable ObserveProp(this INotifyPropertyChanged obj, string property, Action action)
+		public static IDisposable ObserveProp(this INotifyPropertyChanged obj, string property, Action action, bool fireImmediately = true)
 		{
-			return ReactiveHelper.RegisterObserver(obj, property, action);
+			return ReactiveHelper.RegisterObserver(obj, property, action, fireImmediately);
 		}
 
-		public static IDisposable ObserveProp(this INotifyPropertyChanged obj, string[] properties, Action action)
+		public static IDisposable ObserveProp(this INotifyPropertyChanged obj, string[] properties, Action action, bool fireImmediately = true)
 		{
-			return ReactiveHelper.RegisterObserver(obj, properties, action);
+			return ReactiveHelper.RegisterObserver(obj, properties, action, fireImmediately);
 		}
 	}
 }
