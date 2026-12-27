@@ -226,8 +226,25 @@ namespace Mesen.Windows
 			_model.SoftwareRenderer.Height = height;
 		}
 
+		public void ToggleFullscreen()
+		{
+			if(WindowState == WindowState.FullScreen) {
+				WindowState = WindowState.Normal;
+			} else {
+				WindowState = WindowState.FullScreen;
+			}
+		}
+
 		private void OnWindowStateChanged()
 		{
+			bool isFullscreen = WindowState == WindowState.FullScreen;
+			if(_mainMenu != null) {
+				_mainMenu.IsVisible = !isFullscreen;
+			}
+			if(_controlBar != null) {
+				_controlBar.IsVisible = !isFullscreen;
+			}
+
 			_rendererSize = new Size();
 			ResizeRenderer();
 		}
