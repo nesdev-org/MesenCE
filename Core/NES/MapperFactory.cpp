@@ -22,6 +22,7 @@
 #include "NES/Mappers/Homebrew/Cheapocabra.h"
 #include "NES/Mappers/Homebrew/FaridSlrom.h"
 #include "NES/Mappers/Homebrew/FaridUnrom.h"
+#include "NES/Mappers/Homebrew/FourMRom.h"
 #include "NES/Mappers/Homebrew/Rainbow.h"
 #include "NES/Mappers/Homebrew/SealieComputing.h"
 #include "NES/Mappers/Homebrew/UnRom512.h"
@@ -622,6 +623,8 @@ BaseMapper* MapperFactory::GetMapperFromID(RomData& romData)
 		case 530: return new Ax5705();
 		
 		case 552: return new TaitoX1017();
+
+		case 595: return new FourMRom();
 
 		case 682: return new Rainbow();
 
