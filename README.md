@@ -13,7 +13,9 @@ The latest stable version is available from the [releases page on GitHub](https:
 * [Windows](https://nightly.link/nesdev-org/MesenCE/workflows/build-windows/master/Mesen%20%28Windows%20-%20net10.0%20-%20AoT%29.zip)
   * Windows 7 or higher is required. Windows 7 users must use SP1 and have all updates installed.
 * [Linux x64](https://nightly.link/nesdev-org/MesenCE/workflows/build-linux/master/Mesen%20%28Linux%20-%20ubuntu-22.04%20-%20clang_aot%29.zip)  (requires **SDL2**)  
-* [Linux ARM64](https://nightly.link/nesdev-org/MesenCE/workflows/build-linux/master/Mesen%20%28Linux%20-%20ubuntu-22.04-arm%20-%20clang_aot%29.zip)  (requires **SDL2**)  
+* [Linux ARM64](https://nightly.link/nesdev-org/MesenCE/workflows/build-linux/master/Mesen%20%28Linux%20-%20ubuntu-22.04-arm%20-%20clang_aot%29.zip)  (requires **SDL2**)
+* [Linux x64 - AppImage](https://nightly.link/nesdev-org/MesenCE/workflows/build-linux/master/Mesen%20(Linux%20x64%20-%20AppImage).zip)
+* [Linux ARM64 - AppImage](https://nightly.link/nesdev-org/MesenCE/workflows/build-linux/master/Mesen%20%28Linux%20ARM64%20-%20AppImage%29.zip)
 * [macOS - Intel](https://nightly.link/nesdev-org/MesenCE/workflows/build-macos/master/Mesen%20%28macOS%20-%20macos-15-intel%20-%20clang_aot%29.zip)  (requires **SDL2**)  
 * [macOS - Apple Silicon](https://nightly.link/nesdev-org/MesenCE/workflows/build-macos/master/Mesen%20%28macOS%20-%20macos-15%20-%20clang_aot%29.zip)  (requires **SDL2**)  
 
